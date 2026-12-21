@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cx } from "@/lib/utils";
+
+/**
+ * Muted looping video that loads when it is near the screen, plays while visible and pauses off screen.
+ * With `sound`, a tap toggles the sound (used for reels).
+ */
+export default function AutoVideo({ src, poster, className, sound = false, soundOn = "Sound on", soundOff = "Tap for sound", fit = "cover" }: { src: string; poster?: string; className?: string; sound?: boolean; soundOn?: string; soundOff?: string; fit?: "cover" | "contain" }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [on, setOn] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      v.src = src;
+      v.load();
+    };
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            load();
+            if (!reduce) v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      },
+      { rootMargin: "300px 0px", threshold: 0.15 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+
+  return (
+    <div className={cx("relative overflow-hidden", className)}>
+      <video
+        ref={ref}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={poster}
+        onLoadedData={() => setReady(true)}
+        className={cx("h-full w-full transition-opacity duration-700", fit === "cover" ? "object-cover" : "object-contain", poster || ready ? "opacity-100" : "opacity-0")}
+      />
+      {sound && (
+        <button
+          type="button"
+          onClick={() => {
+            const v = ref.current;
+            if (!v) return;
+            v.muted = on;
+            setOn(!on);
+            v.play().catch(() => {});
+          }}
+          aria-pressed={on}
+          className="label absolute bottom-3 start-3 z-10 rounded-full bg-bg/70 px-3 py-2 text-ink backdrop-blur"
+        >
+          {on ? soundOn : soundOff}
+        </button>
+      )}
+    </div>
+  );
+}
