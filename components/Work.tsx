@@ -12,7 +12,7 @@ export default function Work({ locale, t, categories, cases }: { locale: Locale;
   return (
     <section id="work" className="scroll-mt-10 py-[clamp(70px,10vw,160px)]" aria-labelledby="work-title">
       <div className="wrap mb-14 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-end">
-        <h2 id="work-title" className="display text-[clamp(2.4rem,6vw,6rem)]">
+        <h2 id="work-title" className="display text-[min(8.2vw,3.4rem)] md:text-[min(4.9vw,5.4rem)]">
           <Split text={t.title} rtl={rtl} />
         </h2>
         <p className="max-w-md text-mute" data-reveal>
@@ -22,14 +22,15 @@ export default function Work({ locale, t, categories, cases }: { locale: Locale;
 
       <div className="wrap">
         <ol className="flex flex-col gap-6 md:gap-0">
-          {CASES.map((c, i) => {
+          {/* the AI agents have their own section above */}
+          {CASES.filter((c) => c.category !== "ai").map((c, i) => {
             const txt = cases[c.slug];
             const isVideo = c.category === "video";
             const live = c.links.some((l) => l.key === "live");
             return (
-              <li key={c.slug} className="md:sticky md:top-[84px]" style={{ zIndex: i + 1 }}>
+              <li key={c.slug} className="md:top-[84px] md:[@media(min-height:700px)]:sticky" style={{ zIndex: i + 1 }}>
                 <TLink href={`/${locale}/work/${c.slug}`} data-cursor="view" className="group relative mb-6 block overflow-hidden rounded-3xl bg-panel shadow-[0_-24px_60px_rgba(8,9,11,0.75)] ring-1 ring-ink/10 md:mb-8 md:min-h-[72vh]">
-                  <div className="grid h-full md:min-h-[72vh] md:grid-cols-[1fr_1.15fr]">
+                  <div className="grid h-full grid-cols-1 md:min-h-[72vh] md:grid-cols-[1fr_1.15fr]">
                     <div className="order-2 flex flex-col justify-between gap-10 p-6 md:order-1 md:p-10 lg:p-14">
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="label rounded-full bg-lime px-3.5 py-2 text-bg">{categories[c.category]}</span>
@@ -37,7 +38,7 @@ export default function Work({ locale, t, categories, cases }: { locale: Locale;
                         <span className="label ms-auto text-mute">{c.year}</span>
                       </div>
                       <div>
-                        <h3 className="display text-[clamp(2.2rem,4.8vw,4.6rem)] !leading-[0.98]">{txt.title}</h3>
+                        <h3 className="display text-[min(7.2vw,3.4rem)] md:text-[3.4vw] xl:text-[min(4.4vw,4.6rem)] !leading-[0.98]">{txt.title}</h3>
                         <p className="mt-5 max-w-md text-ink/80">{txt.summary}</p>
                         <p className="label mt-6 text-mute">{c.stack.join(" · ")}</p>
                       </div>

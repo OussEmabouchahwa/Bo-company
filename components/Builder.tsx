@@ -48,22 +48,22 @@ export default function Builder({ locale, t, pricing }: { locale: Locale; t: Dic
 
   return (
     <section id="contact" className="relative scroll-mt-10 overflow-hidden bg-lime text-bg" aria-labelledby="contact-title">
-      <div className="wrap grid gap-12 py-[clamp(70px,10vw,150px)] lg:grid-cols-[1fr_1.1fr]">
+      <div className="wrap grid grid-cols-1 gap-12 py-[clamp(70px,10vw,150px)] lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <h2 id="contact-title" className="display text-[clamp(2.6rem,5.6vw,6rem)] !leading-[0.95] [overflow-wrap:anywhere]">
+          <h2 id="contact-title" className="display text-[min(10.4vw,2.6rem)] sm:text-[clamp(2.6rem,5.6vw,6rem)] !leading-[0.95] [overflow-wrap:anywhere]">
             <Split text={t.title} rtl={rtl} />
           </h2>
           <p className="mt-8 max-w-md text-[1.1rem] font-medium" data-reveal>
             {t.sub}
           </p>
-          <ul className="mt-10 flex flex-col gap-3 font-semibold" data-reveal>
+          <ul className="mt-8 flex flex-col font-semibold" data-reveal>
             <li>
-              <a href={waLink("")} target="_blank" rel="noopener noreferrer" className="underline decoration-2 underline-offset-4">
+              <a href={waLink("")} target="_blank" rel="noopener noreferrer" className="inline-block max-w-full py-2.5 underline decoration-2 underline-offset-4 [overflow-wrap:anywhere]">
                 {t.whatsapp}: <span dir="ltr">{SITE.whatsappDisplay}</span>
               </a>
             </li>
             <li>
-              <a href={`mailto:${SITE.email}`} className="underline decoration-2 underline-offset-4">
+              <a href={`mailto:${SITE.email}`} className="inline-block max-w-full py-2.5 underline decoration-2 underline-offset-4 [overflow-wrap:anywhere]">
                 {t.email}: {SITE.email}
               </a>
             </li>
@@ -133,7 +133,7 @@ export default function Builder({ locale, t, pricing }: { locale: Locale; t: Dic
             <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="btn btn-lime">
               {t.send} <span className="arrow">↗</span>
             </a>
-            <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(message)}`} className="label underline underline-offset-4 hover:text-lime">
+            <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(message)}`} className="label py-3.5 underline underline-offset-4 hover:text-lime">
               {t.mail}
             </a>
           </div>

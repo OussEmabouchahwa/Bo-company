@@ -21,7 +21,8 @@ export const SITE = {
  * Leave "" until a demo is online: the button then opens WhatsApp ("I'd like to see the demo").
  */
 export const DEMO_LINKS: Record<string, string> = {
-  "doctor-assistant": "",
+  "doctor-assistant": "/demo/cabinet.html",
+  "bakery-assistant": "/demo/pasteleria.html",
   "gmail-assistant": "",
 };
 

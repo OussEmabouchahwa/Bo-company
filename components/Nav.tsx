@@ -66,14 +66,14 @@ export default function Nav({ locale, t, langLabel }: { locale: Locale; t: Dict[
       <a href="#main" className="skip">
         {t.skip}
       </a>
-      <header className={cx("fixed inset-x-0 top-0 z-[600] transition-transform duration-500", hidden && !open ? "-translate-y-full" : "translate-y-0", solid && !open && "bg-bg/70 backdrop-blur-md")}>
+      <header className={cx("fixed inset-x-0 top-0 z-[600] transition-transform duration-500", hidden && !open ? "-translate-y-full" : "translate-y-0", open ? "bg-bg" : solid && "bg-bg/70 backdrop-blur-md")}>
         <div className="wrap flex h-[68px] items-center justify-between gap-6">
-          <TLink href={home} className="flex items-center gap-3" aria-label="BO Studio">
+          <TLink href={home} className="flex min-h-11 items-center gap-3" aria-label="BO Studio">
             <Logo className="h-[22px] w-auto text-ink" />
             <span className="hidden text-[0.78rem] font-bold tracking-[0.18em] sm:inline">STUDIO<sup className="ms-0.5 text-lime">®</sup></span>
           </TLink>
 
-          <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-8 xl:flex" aria-label="Primary">
             {links.map((l) => (
               <TLink key={l.href} href={hashFix(l.href)} className="label text-ink/70 transition-colors hover:text-lime">
                 {l.label}
@@ -84,7 +84,7 @@ export default function Nav({ locale, t, langLabel }: { locale: Locale; t: Dict[
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-1 md:flex" role="group" aria-label={langLabel}>
               {LOCALES.map((l) => (
-                <TLink key={l} href={swap(l)} lang={l} aria-current={l === locale ? "true" : undefined} className={cx("label rounded-full px-2.5 py-1.5 transition-colors", l === locale ? "bg-ink text-bg" : "text-ink/60 hover:text-lime")}>
+                <TLink key={l} href={swap(l)} lang={l} aria-current={l === locale ? "true" : undefined} className={cx("label grid h-11 min-w-11 place-items-center rounded-full px-2.5 transition-colors", l === locale ? "bg-ink text-bg" : "text-ink/60 hover:text-lime")}>
                   {LOCALE_LABEL[l]}
                 </TLink>
               ))}
@@ -94,17 +94,17 @@ export default function Nav({ locale, t, langLabel }: { locale: Locale; t: Dict[
                 {t.cta}
               </TLink>
             </Magnetic>
-            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" className={cx("label relative flex h-11 items-center gap-2 rounded-full border px-4 transition-colors lg:hidden", open ? "border-lime text-lime" : "border-ink/25")}>
+            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" className={cx("label relative flex h-11 items-center gap-2 rounded-full border px-4 transition-colors xl:hidden", open ? "border-lime text-lime" : "border-ink/25")}>
               {open ? t.close : t.menu}
             </button>
           </div>
         </div>
       </header>
 
-      <div id="menu" className={cx("fixed inset-0 z-[550] flex flex-col justify-between bg-bg px-[var(--gutter)] pb-10 pt-28 transition-[clip-path] duration-700 lg:hidden", open ? "[clip-path:inset(0_0_0_0)]" : "[clip-path:inset(0_0_100%_0)] pointer-events-none")} aria-hidden={!open}>
+      <div id="menu" data-lenis-prevent className={cx("fixed inset-0 z-[550] flex flex-col justify-between gap-8 overflow-y-auto overscroll-contain bg-bg px-[var(--gutter)] pb-10 pt-24 transition-[clip-path] duration-700 xl:hidden", open ? "[clip-path:inset(0_0_0_0)]" : "[clip-path:inset(0_0_100%_0)] pointer-events-none")} aria-hidden={!open}>
         <nav className="flex flex-col gap-2">
           {links.map((l, i) => (
-            <TLink key={l.href} href={hashFix(l.href)} onClick={() => setOpen(false)} className="display text-[clamp(2.2rem,9vw,4rem)] transition-colors hover:text-lime" style={{ transitionDelay: `${i * 40}ms` }} tabIndex={open ? 0 : -1}>
+            <TLink key={l.href} href={hashFix(l.href)} onClick={() => setOpen(false)} className="display py-2.5 text-[clamp(1.7rem,min(9vw,11vh),4rem)] transition-colors hover:text-lime" style={{ transitionDelay: `${i * 40}ms` }} tabIndex={open ? 0 : -1}>
               {l.label}
             </TLink>
           ))}
@@ -112,7 +112,7 @@ export default function Nav({ locale, t, langLabel }: { locale: Locale; t: Dict[
         <div className="flex flex-col gap-6">
           <div className="flex gap-2" role="group" aria-label={langLabel}>
             {LOCALES.map((l) => (
-              <TLink key={l} href={swap(l)} lang={l} tabIndex={open ? 0 : -1} className={cx("label rounded-full border px-4 py-2.5", l === locale ? "border-lime bg-lime text-bg" : "border-ink/25")}>
+              <TLink key={l} href={swap(l)} lang={l} tabIndex={open ? 0 : -1} className={cx("label grid h-11 place-items-center rounded-full border px-4", l === locale ? "border-lime bg-lime text-bg" : "border-ink/25")}>
                 {LOCALE_LABEL[l]}
               </TLink>
             ))}

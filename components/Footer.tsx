@@ -3,7 +3,7 @@ import Logo from "./Logo";
 import { SITE, type Locale } from "@/lib/site";
 import type { Dict } from "@/content";
 
-export default function Footer({ locale, t, nav }: { locale: Locale; t: Dict["footer"]; nav: Dict["nav"] }) {
+export default function Footer({ locale, t, nav, dashboard }: { locale: Locale; t: Dict["footer"]; nav: Dict["nav"]; dashboard: string }) {
   const home = `/${locale}`;
   const social = [
     { label: t.linkedin, href: SITE.linkedin },
@@ -17,12 +17,12 @@ export default function Footer({ locale, t, nav }: { locale: Locale; t: Dict["fo
         <div>
           <Logo className="h-8 w-auto text-lime" />
           <p className="mt-6 max-w-sm text-mute">{t.tagline}</p>
-          <a href={`mailto:${SITE.email}`} className="mt-6 inline-block font-semibold underline decoration-lime decoration-2 underline-offset-4 hover:text-lime">
+          <a href={`mailto:${SITE.email}`} className="mt-4 inline-block py-2 font-semibold underline decoration-lime decoration-2 underline-offset-4 hover:text-lime">
             {SITE.email}
           </a>
         </div>
         <nav aria-label="Footer">
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col">
             {[
               [nav.agents, "#agents"],
               [nav.services, "#services"],
@@ -31,19 +31,24 @@ export default function Footer({ locale, t, nav }: { locale: Locale; t: Dict["fo
               [nav.contact, "#contact"],
             ].map(([l, h]) => (
               <li key={h}>
-                <TLink href={`${home}${h}`} className="label hover:text-lime">
+                <TLink href={`${home}${h}`} className="label inline-block py-3 hover:text-lime">
                   {l}
                 </TLink>
               </li>
             ))}
+            <li>
+              <TLink href={`${home}/dashboard`} className="label inline-block py-3 hover:text-lime">
+                {dashboard}
+              </TLink>
+            </li>
           </ul>
         </nav>
         <div>
-          <p className="label mb-4 text-mute">{t.follow}</p>
-          <ul className="flex flex-col gap-3">
+          <p className="label py-3 text-mute">{t.follow}</p>
+          <ul className="flex flex-col">
             {social.map((s) => (
               <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="label hover:text-lime">
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="label inline-block py-3 hover:text-lime">
                   {s.label} <span className="arrow">↗</span>
                 </a>
               </li>
@@ -58,7 +63,7 @@ export default function Footer({ locale, t, nav }: { locale: Locale; t: Dict["fo
         <p>
           © {new Date().getFullYear()} BO Studio. {t.rights}
         </p>
-        <a href="#top" className="label hover:text-lime">
+        <a href="#top" className="label inline-block py-3 hover:text-lime">
           {t.top} ↑
         </a>
       </div>

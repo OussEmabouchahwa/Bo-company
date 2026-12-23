@@ -20,7 +20,7 @@ const en = {
   marquee: ["Reels", "AI agents", "Websites", "Automation", "Motion", "Flutter apps", "Posters", "E-commerce"],
   stats: [
     { n: 1.5, dec: 1, suffix: "", label: "years of development work across 3 companies" },
-    { n: 15, dec: 0, suffix: "", label: "reels, videos and posters in the portfolio" },
+    { n: 22, dec: 0, suffix: "", label: "reels, videos and posters in the portfolio" },
     { n: 120, dec: 0, suffix: "+", label: "public projects on GitHub you can check" },
     { n: 24, dec: 0, suffix: " h", label: "to get a quote for your project" },
   ],
@@ -36,13 +36,14 @@ const en = {
   },
   agents: {
     title: "AI agents that handle the messages",
-    intro: "Two I built: a WhatsApp front desk for a medical practice, shown as a demo, and an assistant that sorts Gmail. Press nothing, they play on their own.",
+    intro: "Two demos you can try right now, one for a medical practice and one for a pastry shop, and an assistant that sorts Gmail.",
     live: "Try the live demo",
     ask: "Ask to see the demo",
     askMsg: "Hello Oussema, I'd like to see the demo of: ",
     caseLink: "Read the case study",
     cards: [
-      { id: "doctor-assistant", badge: "Demo", title: "A WhatsApp assistant for a medical practice", desc: "Made to answer patients in Tunisian Derja, French or Arabic, by text or voice note, and to keep the agenda up to date.", points: ["Booking", "Reminders", "Doctor's orders", "Emergencies"] },
+      { id: "doctor-assistant", badge: "Live demo", title: "A WhatsApp assistant for a medical practice", desc: "Made to answer patients in Tunisian Derja, French or Arabic, by text or voice note, and to keep the agenda up to date.", points: ["Booking", "Reminders", "Doctor's orders", "Emergencies"] },
+      {id: "bakery-assistant",badge: "Live demo",title: "A WhatsApp assistant for a pastry shop",desc: "It takes cake orders step by step, checks the date, sends photos from the menu and passes big orders and complaints to the owner.",points: ["Cake orders","Menu and photos","Order book","Owner decides"]},
       { id: "gmail-assistant", badge: "Built", title: "Gmail AI Assistant", desc: "It reads Gmail, uses Gemini to pick out what matters and sorts it as urgent, high or normal. Every morning it sends a digest on Telegram, in Tunisian Derja.", points: ["Read-only", "On request: /today, /search", "No server to pay for"] },
     ],
     trust: [
@@ -50,7 +51,8 @@ const en = {
       { t: "The doctor stays in charge", d: "They can ask to be disturbed for emergencies only." },
       { t: "It says what it is", d: "It tells patients it is the practice's assistant, not a person." },
     ],
-    note: "Demo screens: the practice, patients and agenda are examples, and the replies shown were written for this scenario. Not connected to WhatsApp or to a real calendar yet.",
+    note: "Demos: the practice, the pastry shop, the customers and the orders are examples. The online versions follow guided answers, nothing is sent, and they are not connected to WhatsApp or to a real calendar.",
+    dashCta: "See the dashboard",
     closing: "Does your practice or business get the same questions all day?",
   },
   work: {
@@ -80,6 +82,36 @@ const en = {
       solution: "An assistant that books and reminds on its own, keeps a shared agenda and takes the doctor's orders by text or voice. Medical questions are never answered: they go to the doctor. When a message sounds like an emergency, it tells the patient to call 190, Tunisia's ambulance number, and alerts the doctor at once.",
       delivered: ["Booking flow: name, number and reason, free times offered, doctor told straight away", "Day-before reminders with a yes or no, and a morning summary for the doctor", "Doctor's orders in plain words: tomorrow's list, a follow-up in two days, block an afternoon", "Emergency detection that sends the patient to 190 and alerts the doctor", "A shared agenda that follows the bookings"],
       note: "Screens from the demo, in Derja and French. The practice, patients and agenda are examples. It is not connected to WhatsApp or to a real calendar yet.",
+    },
+    "bakery-assistant": {
+      title: "Pastry shop WhatsApp assistant",
+      client: "Demo · pastry shop",
+      role: "Concept, conversation design, build",
+      summary: "An assistant that takes cake orders on WhatsApp, day and night, and writes them in the order book.",
+      challenge: "A pastry shop gets the same questions all day, prices, flavours, dates, while its hands are in the dough. A message answered late is often a cake ordered elsewhere.",
+      solution: "The assistant asks for the cake, the flavour, the date, the message and the phone number, one at a time. It refuses dates that are too close or closed days. Big orders, discounts and complaints are never decided alone: they go to the owner, who accepts or declines.",
+      delivered: ["Orders taken step by step, with the date checked", "Menu with photos and prices the owner edits by message", "Order book, ready to copy to Google Sheets", "Owner alerts and a summary of the day", "Big orders and complaints passed to a person"],
+      note: "The pastry shop, menu and prices are examples. The online demo is in Spanish and follows guided answers.",
+    },
+    "celeste": {
+      title: "Céleste Professional",
+      client: "Céleste Professional · face and hair care, Tunisia",
+      role: "Reels, voice and captions, online store",
+      summary: "Reels in Tunisian Derja and an online store with WhatsApp ordering for a Tunisian care brand.",
+      challenge: "A new brand has to show its products, explain how to use them and take orders, without an online payment system.",
+      solution: "Vertical reels with one idea each: a routine, a mistake to avoid, a pack. The images are AI-generated, and the reels say so. The store takes over: product pages, a cart and an order sent as a ready-made WhatsApp message, paid on delivery.",
+      delivered: ["Six vertical reels, 0:24 to 0:38", "Derja voice and captions", "Online store with product pages and packs", "WhatsApp ordering, cash on delivery"],
+      note: "Characters and scenes in these reels were created with AI.",
+    },
+    "tartas-lucy": {
+      title: "Tartas Lucy",
+      client: "Tartas Lucy · custom cakes, Madrid",
+      role: "Video editing, motion",
+      summary: "A paper cut-out reel that shows a cake for every occasion, in 23 seconds.",
+      challenge: "The shop had plenty of cake photos, taken in different places and different light. Side by side, they did not look like one brand.",
+      solution: "Each cake is cut out and placed on a plain pastel background. One question per scene, birthday, heroes, a special date, then the address and the number to order.",
+      delivered: ["Vertical reel, 0:23", "Cakes cut out from the shop's own photos", "Titles and motion in Spanish"],
+      note: "",
     },
     "gmail-assistant": {
       title: "Gmail AI Assistant",
@@ -205,6 +237,61 @@ const en = {
     hint: "Opens WhatsApp or your mail app with your message already written. Nothing is stored on this site.",
   },
   footer: { tagline: "Creative & technology studio. Sfax, Tunisia.", rights: "All rights reserved.", top: "Back to top", follow: "Elsewhere", portfolio: "Portfolio", linkedin: "LinkedIn", github: "GitHub" },
+  dashboard: {
+    metaTitle: "Client dashboard",
+    metaDesc: "See the dashboard that comes with a BO Studio AI assistant: orders, messages, busy days and what needs you. Pick your business.",
+    title: "Your assistant, in numbers",
+    intro: "Pick your business and see what you would follow every day: what the assistant handled, and what is waiting for you.",
+    sample: "Sample data",
+    pick: "Your business",
+    period: "Period",
+    days: {
+      7: "7 days",
+      30: "30 days"
+    },
+    perDay: "Per day",
+    best: "Busiest day",
+    sources: "Where it comes from",
+    recent: "Latest activity",
+    status: {
+      done: "Done",
+      wait: "Needs you"
+    },
+    demo: "Try the demo",
+    activate: "I want this service",
+    activateMsg: "Hello Oussema, I'd like this assistant with its dashboard: ",
+    price: "See prices",
+    note: "Everything on this page is an example. The dashboard is set up with your own data when your assistant is installed.",
+    services: {
+      shop: {
+        name: "Online store",
+        line: "Answers, advises and takes orders on Instagram and WhatsApp.",
+        kpis: ["Orders", "Messages answered", "Sales", "Passed to you"],
+        top: "Best sellers",
+        tops: ["Curl pack", "Face care pack", "Hair duo", "Single products"],
+        sources: ["WhatsApp", "Instagram", "Facebook"],
+        recent: ["Curl pack · Sfax", "Wholesale request · 40 items", "Face care pack · Tunis", "Hair duo · Sousse"]
+      },
+      clinic: {
+        name: "Medical practice",
+        line: "Books visits, reminds patients and alerts the doctor.",
+        kpis: ["Visits booked", "Messages answered", "Reminders sent", "Passed to the doctor"],
+        top: "Reasons for visits",
+        tops: ["Check-up", "Prescription renewal", "First visit", "Test results"],
+        sources: ["Text messages", "Voice notes"],
+        recent: ["Visit booked · tomorrow 9:30", "Medical question for the doctor", "Visit moved · Thursday 11:00", "Reminder confirmed · tomorrow 8:30"]
+      },
+      bakery: {
+        name: "Pastry shop",
+        line: "Takes cake orders and keeps the order book.",
+        kpis: ["Orders", "Messages answered", "Sales", "Passed to you"],
+        top: "Most ordered",
+        tops: ["Custom cake", "Bento cake", "Cupcakes", "Themed cake"],
+        sources: ["WhatsApp", "Instagram"],
+        recent: ["Custom cake · Saturday", "Wedding · 60 cupcakes, tiered cake", "Bento cake · Friday", "Box of 6 cupcakes · Tuesday"]
+      }
+    }
+  },
   lang: { label: "Language" },
 };
 

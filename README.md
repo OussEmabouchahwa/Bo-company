@@ -174,7 +174,7 @@ sequenceDiagram
 
 ### 4. AI Agent Architectures Featured on the Site
 
-Two real automation systems are documented as interactive showcases and case studies:
+Three assistants are documented as interactive showcases and case studies:
 
 1. **Doctor's Office WhatsApp Assistant (`doctor-assistant`, Demo)**
    ```mermaid
@@ -187,7 +187,11 @@ Two real automation systems are documented as interactive showcases and case stu
        Doctor[Doctor Orders: text or voice] --> Agenda
    ```
 
-2. **Gmail AI Assistant (`gmail-assistant`, Open Source)**
+2. **Pastry shop assistant (`bakery-assistant`, Demo)**: cake orders step by step, date check, owner approval.
+
+   Live demos are standalone pages in `public/demo/` (`cabinet.html`, `pasteleria.html`). They run guided answers in the browser and send nothing. Dashboard sample data: `lib/saas.ts`; `getStats()` is the one function to replace when real accounts exist.
+
+3. **Gmail AI Assistant (`gmail-assistant`, Open Source)**
    ```mermaid
    flowchart LR
        Inbox[Gmail Unread Threads] -->|Google Apps Script Read-Only| Gemini[Gemini Classification]
@@ -206,7 +210,8 @@ bo-studio-site/
 │   ├── [locale]/
 │   │   ├── layout.tsx       # Fonts, JSON-LD, hreflang alternates, Providers
 │   │   ├── page.tsx         # 10-section studio landing page
-│   │   └── work/[slug]/     # Dynamic SSG case study pages (7 slugs × 4 locales)
+│   │   ├── dashboard/       # Example client dashboard (service picker, sample data)
+│   │   └── work/[slug]/     # Dynamic SSG case study pages (10 slugs × 4 locales)
 │   ├── globals.css          # Tailwind v4 @theme tokens, RTL rules, animations
 │   ├── not-found.tsx        # Branded 404 page with locale switcher
 │   ├── opengraph-image.tsx  # Dynamic 1200×630 Open Graph banner

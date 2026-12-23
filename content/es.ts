@@ -22,7 +22,7 @@ const es: Dict = {
   marquee: ["Reels", "Agentes IA", "Webs", "Automatización", "Motion", "Apps Flutter", "Carteles", "E-commerce"],
   stats: [
     { n: 1.5, dec: 1, suffix: "", label: "años de desarrollo en 3 empresas" },
-    { n: 15, dec: 0, suffix: "", label: "reels, vídeos y carteles en el portfolio" },
+    { n: 22, dec: 0, suffix: "", label: "reels, vídeos y carteles en el portfolio" },
     { n: 120, dec: 0, suffix: "+", label: "proyectos públicos en GitHub que puedes revisar" },
     { n: 24, dec: 0, suffix: " h", label: "para recibir tu presupuesto" },
   ],
@@ -38,13 +38,14 @@ const es: Dict = {
   },
   agents: {
     title: "Agentes de IA que gestionan los mensajes",
-    intro: "He construido dos: una recepción de WhatsApp para una consulta médica, en demo, y un asistente que ordena Gmail. No hay que pulsar nada: se reproducen solos.",
+    intro: "Dos demos para probar ahora mismo, una para una consulta médica y otra para una pastelería, y un asistente que ordena Gmail.",
     live: "Probar la demo en vivo",
     ask: "Pedir ver la demo",
     askMsg: "Hola Oussema, me gustaría ver la demo de: ",
     caseLink: "Leer el caso de estudio",
     cards: [
-      { id: "doctor-assistant", badge: "Demo", title: "Un asistente de WhatsApp para una consulta médica", desc: "Pensado para responder a los pacientes en derya tunecino, francés o árabe, por texto o nota de voz, y mantener la agenda al día.", points: ["Reservas", "Recordatorios", "Órdenes del médico", "Urgencias"] },
+      { id: "doctor-assistant", badge: "Demo en vivo", title: "Un asistente de WhatsApp para una consulta médica", desc: "Pensado para responder a los pacientes en derya tunecino, francés o árabe, por texto o nota de voz, y mantener la agenda al día.", points: ["Reservas", "Recordatorios", "Órdenes del médico", "Urgencias"] },
+      {id: "bakery-assistant",badge: "Demo en vivo",title: "Un asistente de WhatsApp para una pastelería",desc: "Toma los encargos de tartas paso a paso, comprueba la fecha, envía fotos de la carta y pasa al dueño los pedidos grandes y las reclamaciones.",points: ["Encargos de tartas","Carta y fotos","Libro de pedidos","El dueño decide"]},
       { id: "gmail-assistant", badge: "Construido", title: "Gmail AI Assistant", desc: "Lee Gmail, destaca lo importante con Gemini y lo clasifica como urgente, alto o normal. Cada mañana envía un resumen por Telegram, en derya tunecino.", points: ["Solo lectura", "Bajo demanda: /today, /search", "Sin servidor que pagar"] },
     ],
     trust: [
@@ -52,7 +53,8 @@ const es: Dict = {
       { t: "El médico decide", d: "Puede pedir que solo le avisen en caso de urgencia." },
       { t: "Dice lo que es", d: "Avisa a los pacientes de que es el asistente de la consulta, no una persona." },
     ],
-    note: "Pantallas de la demo: la consulta, los pacientes y la agenda son ejemplos, y las respuestas mostradas se escribieron para este escenario. Aún no está conectado a WhatsApp ni a un calendario real.",
+    note: "Demos: la consulta, la pastelería, los clientes y los pedidos son ejemplos. Las versiones en línea siguen respuestas guiadas, no se envía nada y no están conectadas a WhatsApp ni a un calendario real.",
+    dashCta: "Ver el panel",
     closing: "¿Tu consulta o tu negocio recibe las mismas preguntas todo el día?",
   },
   work: {
@@ -82,6 +84,36 @@ const es: Dict = {
       solution: "Un asistente que reserva y recuerda por sí solo, mantiene una agenda compartida y recibe las órdenes del médico por texto o voz. Nunca responde preguntas médicas: pasan al médico. Cuando un mensaje suena a urgencia, dice al paciente que llame al 190, el número de ambulancias de Túnez, y avisa al médico de inmediato.",
       delivered: ["Reserva de citas: nombre, número y motivo, horas libres propuestas y médico avisado al instante", "Recordatorios el día anterior con respuesta sí o no, y resumen de la mañana para el médico", "Órdenes del médico en lenguaje normal: la lista de mañana, seguimiento en dos días, bloquear una tarde", "Detección de urgencias: el paciente es enviado al 190 y se avisa al médico", "Una agenda compartida que sigue las reservas"],
       note: "Pantallas de la demo, en derya y francés. La consulta, los pacientes y la agenda son ejemplos. Aún no está conectado a WhatsApp ni a un calendario real.",
+    },
+    "bakery-assistant": {
+      title: "Asistente de WhatsApp para pastelería",
+      client: "Demo · pastelería",
+      role: "Concepto, diseño de conversaciones, desarrollo",
+      summary: "Un asistente que toma encargos de tartas por WhatsApp, de día y de noche, y los apunta en el libro de pedidos.",
+      challenge: "Una pastelería recibe las mismas preguntas todo el día, precios, sabores, fechas, con las manos en la masa. Un mensaje sin respuesta suele ser una tarta encargada en otro sitio.",
+      solution: "El asistente pregunta la tarta, el sabor, la fecha, el mensaje y el teléfono, de uno en uno. Rechaza las fechas demasiado cercanas y los días de cierre. Nunca decide solo un pedido grande, un descuento o una reclamación: el dueño acepta o rechaza.",
+      delivered: ["Encargos paso a paso, con la fecha comprobada", "Carta con fotos y precios que el dueño cambia por mensaje", "Libro de pedidos para copiar en Google Sheets", "Avisos al dueño y resumen del día", "Pedidos grandes y reclamaciones, siempre a una persona"],
+      note: "La pastelería, la carta y los precios son ejemplos. La demo en línea sigue respuestas guiadas.",
+    },
+    "celeste": {
+      title: "Céleste Professional",
+      client: "Céleste Professional · cuidado facial y capilar, Túnez",
+      role: "Reels, voz y subtítulos, tienda en línea",
+      summary: "Reels en derya tunecino y una tienda en línea con pedidos por WhatsApp para una marca tunecina de cuidado.",
+      challenge: "Una marca joven tiene que mostrar sus productos, explicar cómo se usan y recibir pedidos, sin pago en línea.",
+      solution: "Reels verticales con una idea cada uno: una rutina, un error que evitar, un pack. Las imágenes están creadas con IA, y los reels lo dicen. La tienda hace el resto: fichas de producto, carrito y pedido enviado como mensaje de WhatsApp ya escrito, con pago contra reembolso.",
+      delivered: ["Seis reels verticales, de 0:24 a 0:38", "Voz y subtítulos en derya", "Tienda en línea con fichas y packs", "Pedido por WhatsApp, pago contra reembolso"],
+      note: "Los personajes y las escenas de estos reels se crearon con IA.",
+    },
+    "tartas-lucy": {
+      title: "Tartas Lucy",
+      client: "Tartas Lucy · tartas personalizadas, Madrid",
+      role: "Edición de vídeo, motion",
+      summary: "Un reel de papel recortado que muestra una tarta para cada ocasión, en 23 segundos.",
+      challenge: "La tienda tenía muchas fotos de tartas, hechas en sitios y con luces distintas. Juntas, no parecían de una misma marca.",
+      solution: "Cada tarta se recorta y se coloca sobre un fondo pastel liso. Una pregunta por escena, el cumple, los héroes, una fecha especial, y al final la dirección y el número para encargar.",
+      delivered: ["Reel vertical, 0:23", "Tartas recortadas de las fotos de la tienda", "Títulos y motion en español"],
+      note: "",
     },
     "gmail-assistant": {
       title: "Gmail AI Assistant",
@@ -207,6 +239,61 @@ const es: Dict = {
     hint: "Abre WhatsApp o tu app de correo con el mensaje ya escrito. Esta web no guarda nada.",
   },
   footer: { tagline: "Estudio creativo y tecnológico. Sfax, Túnez.", rights: "Todos los derechos reservados.", top: "Volver arriba", follow: "En otros sitios", portfolio: "Portfolio", linkedin: "LinkedIn", github: "GitHub" },
+  dashboard: {
+    metaTitle: "Panel del cliente",
+    metaDesc: "Mira el panel que acompaña a un asistente de IA de BO Studio: pedidos, mensajes, días con más trabajo y lo que te espera. Elige tu negocio.",
+    title: "Tu asistente, en cifras",
+    intro: "Elige tu negocio y mira lo que seguirías cada día: lo que ha gestionado el asistente y lo que te espera a ti.",
+    sample: "Datos de ejemplo",
+    pick: "Tu negocio",
+    period: "Periodo",
+    days: {
+      7: "7 días",
+      30: "30 días"
+    },
+    perDay: "Por día",
+    best: "Día con más trabajo",
+    sources: "De dónde viene",
+    recent: "Última actividad",
+    status: {
+      done: "Hecho",
+      wait: "Te toca"
+    },
+    demo: "Probar la demo",
+    activate: "Quiero este servicio",
+    activateMsg: "Hola Oussema, me gustaría este asistente con su panel: ",
+    price: "Ver precios",
+    note: "Todo en esta página es un ejemplo. El panel se conecta a tus propios datos cuando se instala tu asistente.",
+    services: {
+      shop: {
+        name: "Tienda en línea",
+        line: "Responde, aconseja y toma pedidos en Instagram y WhatsApp.",
+        kpis: ["Pedidos", "Mensajes respondidos", "Ventas", "Pasados a ti"],
+        top: "Más vendidos",
+        tops: ["Pack rizos", "Pack facial", "Dúo cabello", "Productos sueltos"],
+        sources: ["WhatsApp", "Instagram", "Facebook"],
+        recent: ["Pack rizos · Sfax", "Pedido de revendedor · 40 artículos", "Pack facial · Túnez", "Dúo cabello · Susa"]
+      },
+      clinic: {
+        name: "Consulta médica",
+        line: "Reserva citas, recuerda a los pacientes y avisa al médico.",
+        kpis: ["Citas reservadas", "Mensajes respondidos", "Recordatorios enviados", "Pasados al médico"],
+        top: "Motivos de visita",
+        tops: ["Revisión", "Renovación de receta", "Primera visita", "Resultados de análisis"],
+        sources: ["Mensajes de texto", "Notas de voz"],
+        recent: ["Cita reservada · mañana 9:30", "Pregunta médica para el médico", "Cita cambiada · jueves 11:00", "Recordatorio confirmado · mañana 8:30"]
+      },
+      bakery: {
+        name: "Pastelería",
+        line: "Toma los encargos de tartas y lleva el libro de pedidos.",
+        kpis: ["Encargos", "Mensajes respondidos", "Ventas", "Pasados a ti"],
+        top: "Lo más pedido",
+        tops: ["Tarta personalizada", "Bento cake", "Cupcakes", "Tarta temática"],
+        sources: ["WhatsApp", "Instagram"],
+        recent: ["Tarta personalizada · sábado", "Boda · 60 cupcakes, tarta de pisos", "Bento cake · viernes", "Caja de 6 cupcakes · martes"]
+      }
+    }
+  },
   lang: { label: "Idioma" },
 };
 

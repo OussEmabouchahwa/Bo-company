@@ -21,7 +21,7 @@ export default function Hero({ locale, t }: { locale: Locale; t: Dict["hero"] })
         <p className="label hidden text-mute md:block">{t.from}</p>
       </div>
 
-      <div className="wrap relative z-10">
+      <div className="wrap relative z-10 pt-8">
         <h1 id="hero-title" className="display hero-title select-none" style={{ fontSize: "var(--hero-size)" }}>
           <span className="block">
             <Split text={t.line1} rtl={rtl} />

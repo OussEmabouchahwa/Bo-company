@@ -25,7 +25,7 @@ html[data-locale="ar"] { --hero-size: clamp(3rem, 8.6vw, 8.2rem); }
 @media (max-width: 640px) {
   :root { --hero-size: clamp(2.8rem, 14.2vw, 5.4rem); }
   html[data-locale="fr"] { --hero-size: clamp(2.4rem, 11.4vw, 4.4rem); }
-  html[data-locale="es"] { --hero-size: clamp(2.8rem, 13.2vw, 5rem); }
+  html[data-locale="es"] { --hero-size: clamp(2.5rem, 13vw, 5rem); }
   html[data-locale="ar"] { --hero-size: clamp(2.8rem, 15.5vw, 4.8rem); }
 }
 html[dir="rtl"] h1.hero-title { line-height: 1.18; }
@@ -89,6 +89,7 @@ html[dir="rtl"] .btn { letter-spacing: 0; text-transform: none; font-size: 1rem;
 .btn-ghost:hover { color: #08090b; border-color: var(--color-ink); }
 .btn-ghost:hover::before { transform: none; }
 .btn:active { transform: scale(0.97); }
+@media (max-width: 480px) { .btn { white-space: normal; max-width: 100%; line-height: 1.25; } }
 .arrow { display: inline-block; transition: transform 0.4s var(--ease); }
 a:hover .arrow, .btn:hover .arrow { transform: translate(3px, -3px); }
 html[dir="rtl"] .arrow { transform: scaleX(-1); }

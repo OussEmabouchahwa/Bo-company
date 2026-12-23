@@ -60,7 +60,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <div id="top" />
           <Nav locale={locale} t={d.nav} langLabel={d.lang.label} />
           <main id="main">{children}</main>
-          <Footer locale={locale} t={d.footer} nav={d.nav} />
+          <Footer locale={locale} t={d.footer} nav={d.nav} dashboard={d.dashboard.metaTitle} />
           <Cursor viewLabel={d.work.view.split(" ")[0]} />
         </Providers>
       </body>

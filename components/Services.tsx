@@ -37,10 +37,10 @@ export default function Services({ t, rtl }: { t: Dict["services"]; rtl: boolean
           return (
             <li key={s.id} className="border-b border-ink/15" data-reveal style={{ ["--d" as string]: `${i * 70}ms` }} onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setOpen(i)}>
               <button type="button" onClick={() => setOpen(i)} aria-expanded={isOpen} aria-controls={`svc-${s.id}`} className="group flex w-full items-baseline gap-4 py-7 text-start md:gap-10 md:py-9">
-                <span className="label w-10 shrink-0 text-mute md:w-14">{String(i + 1).padStart(2, "0")}</span>
-                <span className={cx("display text-[clamp(2.2rem,6vw,5.6rem)] transition-all duration-500", isOpen ? "text-lime" : "text-ink group-hover:text-lime")}>{s.name}</span>
-                <span className="ms-auto hidden max-w-[16rem] text-end text-mute md:block">{s.line}</span>
-                <span className={cx("ms-2 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/25 text-xl transition-transform duration-500", isOpen && "rotate-45 border-lime text-lime")} aria-hidden>
+                <span className="label w-6 shrink-0 sm:w-10 text-mute md:w-14">{String(i + 1).padStart(2, "0")}</span>
+                <span className={cx("display min-w-0 text-[min(8.4vw,2.6rem)] md:text-[clamp(2.2rem,6vw,5.6rem)] transition-all duration-500", isOpen ? "text-lime" : "text-ink group-hover:text-lime")}>{s.name}</span>
+                <span className="ms-auto hidden max-w-[16rem] shrink-0 text-end text-mute md:block">{s.line}</span>
+                <span className={cx("ms-auto grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/25 text-xl transition-transform duration-500", isOpen && "rotate-45 border-lime text-lime")} aria-hidden>
                   +
                 </span>
               </button>

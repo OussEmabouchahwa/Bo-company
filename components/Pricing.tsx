@@ -24,7 +24,7 @@ export default function Pricing({ locale, t }: { locale: Locale; t: Dict["pricin
         {PRICING.map((g, gi) => {
           const gt = t.groups[g.id];
           return (
-            <article key={g.id} className="flex flex-col rounded-3xl bg-panel p-6 ring-1 ring-ink/10 transition-colors duration-500 hover:ring-lime/60 md:p-8" data-reveal style={{ ["--d" as string]: `${gi * 100}ms` }}>
+            <article key={g.id} className="flex flex-col rounded-3xl bg-panel p-6 ring-1 ring-ink/10 transition-colors duration-500 hover:ring-lime/60 xl:p-8" data-reveal style={{ ["--d" as string]: `${gi * 100}ms` }}>
               <h3 className="display text-[clamp(1.3rem,2vw,1.8rem)] !leading-[1.1]">{gt.name}</h3>
               <ul className="mt-8 flex flex-col">
                 {g.rows.map((r) => (

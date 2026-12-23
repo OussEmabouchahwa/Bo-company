@@ -41,24 +41,25 @@ export default async function CasePage({ params }: { params: Promise<{ locale: s
   const idx = CASES.findIndex((x) => x.slug === slug);
   const next = CASES[(idx + 1) % CASES.length];
   const nextT = d.cases[next.slug];
-  const demoHref = DEMO_LINKS[slug] || waLink(d.agents.askMsg + t.title);
+  const live = DEMO_LINKS[slug];
+  const demoHref = live || waLink(d.agents.askMsg + t.title);
   const isPairMixed = meta.gallery.length === 2 && meta.gallery.some((g) => g.ratio === "16/10") && meta.gallery.some((g) => g.ratio === "9/16");
   const isPairSame = meta.gallery.length === 2 && !isPairMixed;
   const isPairPortrait = isPairSame && meta.gallery.every((g) => g.ratio === "9/16");
 
   const linkItems = [
     ...meta.links.map((l) => ({ label: l.key === "live" ? c.live : c.github, href: l.href })),
-    ...(meta.category === "ai" ? [{ label: c.demo, href: demoHref }] : []),
+    ...(meta.category === "ai" ? [{ label: live ? d.agents.live : c.demo, href: demoHref }] : []),
   ];
 
   return (
     <article>
       <header className="wrap pb-12 pt-[clamp(110px,14vw,190px)]">
-        <TLink href={`/${locale}#work`} className="group label inline-flex items-center gap-2 text-mute hover:text-lime">
+        <TLink href={`/${locale}#work`} className="group label inline-flex min-h-11 items-center gap-2 text-mute hover:text-lime">
           <span className="inline-block scale-x-[-1] transition-transform duration-300 group-hover:-translate-x-0.5 rtl:scale-x-100 rtl:group-hover:translate-x-0.5">↗</span> {c.back}
         </TLink>
         <p className="label mt-10 block w-fit rounded-full bg-lime px-3.5 py-2 text-bg">{d.categories[meta.category]}</p>
-        <h1 className="display mt-6 text-[clamp(2.8rem,10vw,10rem)] !leading-[0.92]">
+        <h1 className="display mt-6 text-[min(9vw,9.5rem)] !leading-[0.92]">
           <Split text={t.title} rtl={rtl} />
         </h1>
         <p className="mt-8 max-w-2xl text-[clamp(1.15rem,1.8vw,1.6rem)] font-medium leading-snug" data-reveal>
@@ -104,7 +105,7 @@ export default async function CasePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* visual showcase */}
-      <section className="bg-panel py-[clamp(60px,8vw,130px)]" aria-labelledby="show">
+      {meta.gallery.length > 0 && <section className="bg-panel py-[clamp(60px,8vw,130px)]" aria-labelledby="show">
         <div className="wrap">
           <h2 id="show" className="display mb-10 text-[clamp(1.8rem,4vw,3.6rem)]">
             {c.showcase}
@@ -138,9 +139,9 @@ export default async function CasePage({ params }: { params: Promise<{ locale: s
               </li>
             ))}
           </ul>
-          {t.note && <p className="mt-6 max-w-3xl text-sm text-mute">{t.note}</p>}
         </div>
-      </section>
+      </section>}
+      {t.note && <p className="wrap mt-8 text-sm text-ink/70">{t.note}</p>}
 
       <section className="wrap grid gap-12 py-[clamp(70px,10vw,150px)] md:grid-cols-[1fr_1.2fr]">
         <h2 className="display text-[clamp(1.8rem,4vw,3.6rem)]" data-reveal>
@@ -173,7 +174,7 @@ export default async function CasePage({ params }: { params: Promise<{ locale: s
       <TLink href={`/${locale}/work/${next.slug}`} data-cursor="view" data-cursor-label="→" className="group relative block overflow-hidden border-t border-ink/15 py-[clamp(60px,9vw,140px)]">
         <div className="wrap">
           <p className="label text-mute">{c.next}</p>
-          <p className="display mt-4 text-[clamp(2.6rem,9vw,9rem)] !leading-[0.95] transition-colors duration-500 group-hover:text-lime">{nextT.title}</p>
+          <p className="display mt-4 text-[min(9vw,9rem)] !leading-[0.95] transition-colors duration-500 group-hover:text-lime">{nextT.title}</p>
         </div>
       </TLink>
 
