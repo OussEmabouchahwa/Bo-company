@@ -4,3 +4,5 @@ out
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
+# local databases of the admin: they hold the requests and phone numbers of real people
+/data

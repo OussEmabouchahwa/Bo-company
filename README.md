@@ -26,6 +26,7 @@
   - [2. Motion, 3D & Page Transition Pipeline](#2-motion-3d--page-transition-pipeline)
   - [3. Pricing-to-Brief Conversion Flow](#3-pricing-to-brief-conversion-flow)
   - [4. AI Agent Architectures Featured on the Site](#4-ai-agent-architectures-featured-on-the-site)
+- [Admin](#admin)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Configuration & Content Map](#configuration--content-map)
@@ -45,10 +46,11 @@
 
 ### Key Engineering Highlights
 
-- **37 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 28 case study pages (`7 projects × 4 locales`), dynamic `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
+- **52 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 4 sample client dashboards, 40 case study pages (`10 projects × 4 locales`), dynamic `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
 - **Full RTL Support (`/ar`)** — Automatic `dir="rtl"`, dedicated `Cairo Variable` typography, logical CSS spacing (`ms-`, `me-`, `ps-`, `text-start`), RTL marquee keyframes, and word-level headline splitting so Arabic script ligatures never break.
 - **Procedural 3D Hero (`HeroCanvas` / `HeroScene`)** — Idle-loaded React Three Fiber torus-knot with procedural `<Environment>` `<Lightformer>` studio lighting (zero external HDR downloads), scroll/pointer reactivity, lighter geometry on mobile, and a CSS radial glow fallback when WebGL is unavailable.
-- **Zero-Backend Quote Builder** — Selecting any service or package in `#pricing` or `#services` dispatches an interactive `bo:pick` event to `#contact`, updating the live euro estimate and generating a pre-filled WhatsApp or `mailto:` brief without storing personal data.
+- **Quote Builder** — Selecting any service or package in `#pricing` or `#services` dispatches an interactive `bo:pick` event to `#contact`, updating the live euro estimate and generating a pre-filled WhatsApp or `mailto:` brief. The request is also kept for the admin; if that fails, the message still leaves.
+- **Admin (`/admin`)** — Private back office with login: requests, clients, projects, payments and a delivery planning. See [Admin](#admin).
 
 ---
 
@@ -121,7 +123,7 @@ flowchart LR
 ```
 
 - All 4 locale dictionaries (`content/en.ts`, `content/fr.ts`, `content/es.ts`, `content/ar.ts`) are strictly typed against `Dict = typeof en` in [`content/index.ts`](content/index.ts), ensuring build-time parity across every translated string.
-- `generateStaticParams()` pre-renders all 4 homepages and 28 case study pages (`CASES × LOCALES`).
+- `generateStaticParams()` pre-renders all 4 homepages, 4 sample dashboards and 40 case study pages (`CASES × LOCALES`).
 
 ---
 
@@ -167,7 +169,8 @@ sequenceDiagram
     Builder-->>Visitor: Updates live EUR starting price & delivery estimate
     Visitor->>Builder: Enters name + project brief
     Visitor->>ClientApp: Clicks "Send on WhatsApp" or "Send by email"
-    Note over Builder,ClientApp: Opens pre-filled message; zero data stored on site
+    Builder->>Builder: POST /api/leads (kept for /admin/demandes)
+    Note over Builder,ClientApp: Opens pre-filled message, even when saving fails
 ```
 
 ---
@@ -201,11 +204,51 @@ Three assistants are documented as interactive showcases and case studies:
 
 ---
 
+## Admin
+
+Private back office at `/admin`, in French, with the look of the site. Nothing links to it and search engines are told to ignore it.
+
+| Page | What it does |
+| --- | --- |
+| Accueil | What needs you now, money received per month, delivery planning on a six-week timeline |
+| Demandes | Requests from the site form or added by hand: steps, note, answer on WhatsApp or by e-mail, one press to make a project |
+| Projets | Board with four steps (drag or press), payments of each project created 50 / 50 or monthly |
+| Clients | Contact, projects, paid and owed |
+| Paiements | To receive, late, received, WhatsApp reminder, Excel file |
+| Réglages | Name, e-mail, password, signed-in devices, Excel files |
+
+| Accueil (sample data) | Projets (sample data) |
+| :---: | :---: |
+| ![Admin home](docs/screenshots/admin-desktop.jpg) | ![Admin projects](docs/screenshots/admin-projects-desktop.jpg) |
+
+**See it with made-up data** (`data/demo.db`, erased at each start; the account is in [`.env.demo`](.env.demo)):
+
+```bash
+npm run demo          # http://localhost:3300/admin
+```
+
+**Use it for real.** The first command asks for your name, e-mail and password. Run it again with the same e-mail if you forget the password.
+
+```bash
+npm run admin:create
+npm run dev           # http://localhost:3000/admin
+```
+
+**Where the data is.** On your computer: `data/bo.db`, never sent to GitHub. Copy that file to keep a backup. Online: a [Turso](https://vercel.com/marketplace/tursocloud/database) database, because Vercel erases its disk. In the Vercel project open **Storage**, add **Turso** and redeploy: it fills in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Copy both to `.env.local`, then run `npm run admin:create` once to make the account online.
+
+**Security.** Passwords are hashed with scrypt, sessions last 30 days and can be closed from the settings, five wrong passwords block an address for 15 minutes, and every query and action checks the session by itself. The public form is limited to 6 requests per 10 minutes and address.
+
+The site form keeps a name, a contact and a message, and says so under the button in the 4 languages. Delete a request from its page when someone asks.
+
+---
+
 ## Project Structure
 
 ```text
 bo-studio-site/
 ├── app/
+│   ├── admin/               # Private back office: login/, (panel)/ pages, export/ (Excel files)
+│   ├── api/leads/           # Receives the requests of the site form
 │   ├── (root)/              # Accept-Language locale detection & redirect
 │   ├── [locale]/
 │   │   ├── layout.tsx       # Fonts, JSON-LD, hreflang alternates, Providers
@@ -218,6 +261,7 @@ bo-studio-site/
 │   ├── robots.ts            # Robots metadata route
 │   └── sitemap.ts           # Multilingual sitemap generator
 ├── components/
+│   ├── admin/               # Interface of the admin (ui.tsx: pieces, forms.tsx: what moves)
 │   ├── About.tsx            # Bio, spoken languages, experience list
 │   ├── Agents.tsx           # AI agent demo cards & trust principles
 │   ├── AutoVideo.tsx        # Lazy IntersectionObserver looping video + sound toggle
@@ -248,10 +292,12 @@ bo-studio-site/
 │   ├── es.ts                # Spanish dictionary
 │   └── ar.ts                # Arabic (RTL) dictionary
 ├── lib/
+│   ├── admin/               # db, session, data (reads), actions (writes), agenda (rules), tests
 │   ├── cases.ts             # Non-translated case study metadata, media & links
 │   ├── pricing.ts           # Euro pricing tiers & locale currency formatter
 │   ├── site.ts              # Contact info, demo URLs, locales, WhatsApp helper
 │   └── utils.ts             # cx class helper, locale path helper, bo:pick dispatcher
+├── scripts/                 # npm run admin:create and npm run demo
 ├── docs/screenshots/        # README desktop, mobile, and case-study captures
 ├── public/                  # Static images, posters, reels, agent demos, icons
 ├── AGENTS.md                # Project design & i18n engineering rules
@@ -264,7 +310,7 @@ bo-studio-site/
 
 ## Getting Started
 
-**Prerequisites**: Node.js `20+` and `npm`.
+**Prerequisites**: Node.js `22.18+` (the admin scripts are TypeScript files run by Node) and `npm`.
 
 ```bash
 # 1. Install dependencies
@@ -273,8 +319,9 @@ npm install
 # 2. Start the development server (http://localhost:3000)
 npm run dev
 
-# 3. Type-check and build for production
+# 3. Type-check, test and build for production
 npm run typecheck
+npm test
 npm run build
 
 # 4. Serve the production build locally
@@ -293,6 +340,7 @@ Visiting `http://localhost:3000` automatically redirects to `/en`, `/fr`, `/es`,
 | Live AI agent demo links | [`lib/site.ts`](lib/site.ts) | Empty string falls back to pre-filled WhatsApp inquiry |
 | Service pricing & delivery tiers | [`lib/pricing.ts`](lib/pricing.ts) | All amounts in EUR (`formatEuro` handles `ar-u-nu-latn`) |
 | Case studies, stacks, galleries & `ALSO_BUILT` | [`lib/cases.ts`](lib/cases.ts) | Matching copy lives in `content/*.ts → cases[slug]` |
+| Database address of the admin | `.env.local` | See [`.env.example`](.env.example); empty means a local file |
 | Localized copy | [`content/en.ts`](content/en.ts), [`fr.ts`](content/fr.ts), [`es.ts`](content/es.ts), [`ar.ts`](content/ar.ts) | TypeScript enforces identical keys across all 4 locales |
 | Colors, fonts & per-locale `--hero-size` | [`app/globals.css`](app/globals.css) | Base resets stay inside `@layer base` |
 | 3D hero geometry & studio lighting | [`components/HeroScene.tsx`](components/HeroScene.tsx) | Procedural `<Lightformer>` environment (no external HDR) |
@@ -304,8 +352,8 @@ Visiting `http://localhost:3000` automatically redirects to `/en`, `/fr`, `/es`,
 Verified after the latest edits across **EN / FR / ES / AR** at **`1440×900`** and **`390×844`**:
 
 - `npm run typecheck` (`tsc --noEmit`) — passes with 0 errors.
-- `npm run build` (`next build`) — compiles cleanly and generates all 37 static/metadata routes.
-- Playwright browser checks across landing pages, all 7 case study routes, and `/404`:
+- `npm run build` (`next build`) — compiles cleanly and generates all 52 static/metadata routes.
+- Playwright browser checks across landing pages, all 10 case study routes, and `/404`:
   - `0` horizontal overflow (`scrollWidth <= innerWidth`) on desktop and mobile in LTR and RTL;
   - `0` broken images and `0` console/page errors;
   - Mobile drawer open/close (`Close` / `إغلاق` button & `Escape` key), `Pricing` → `Builder` pre-selection, hash anchor transitions, and RTL marquee direction verified.
@@ -316,7 +364,8 @@ Verified after the latest edits across **EN / FR / ES / AR** at **`1440×900`** 
 
 1. Push the repository to GitHub (`OussEmabouchahwa/Bo-company`) and import it on **Vercel** (Next.js is auto-detected; no mandatory env vars are required to build).
 2. Set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` in Vercel Project Settings for accurate `sitemap.xml`, `robots.txt`, canonical links, and Open Graph metadata.
-3. Attach your custom domain in **Vercel → Settings → Domains**.
+3. For the admin: **Storage → Turso**, redeploy, then `npm run admin:create` (see [Admin](#admin)). Without it the site works, `/admin` says the database is missing and requests only leave by WhatsApp or e-mail.
+4. Attach your custom domain in **Vercel → Settings → Domains**.
 
 **Pre-launch items tracked in the codebase:**
 - Add the active Instagram handle in [`lib/site.ts`](lib/site.ts) (`instagram`).

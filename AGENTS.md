@@ -19,12 +19,20 @@ Next.js 16 App Router, TypeScript strict, Tailwind v4 (`@theme` dans `app/global
 - Routes `/[locale]`, dictionnaires typés depuis `content/en.ts`. Toute nouvelle clé = l'ajouter dans les 4 langues.
 - `ar` => `dir="rtl"` : utiliser propriétés logiques (`ms-`, `me-`, `text-start`) et tester `/ar`.
 
+## Admin (`/admin`)
+- Outil privé du propriétaire, en français seulement (pas de dictionnaire) et avec les mêmes couleurs et polices que le site. Pas de Lenis, de curseur ni de rideau : ici on utilise `Link`, pas `TLink`.
+- Toute lecture passe par `lib/admin/data.ts` et toute écriture par `guarded()` dans `lib/admin/actions.ts` : les deux vérifient la session. Ne jamais lire la base depuis une page ou un composant.
+- Tout ce qui vient d'un formulaire passe par `lib/admin/parse.ts`. Argent en centimes, jours en `AAAA-MM-JJ`, fuseau Africa/Tunis.
+- Services, formules et prix viennent de `lib/admin/offers.ts`, qui lit `lib/pricing.ts` et `content/fr.ts`.
+- Un retard s'affiche en blanc avec une icône et le mot, pas en rouge : le lime reste la seule couleur.
+- Après un changement : `npm test`, puis `npm run demo` pour regarder. Ne jamais mettre de vraies données dans la démo.
+
 ## Contenu
 - Ne jamais inventer de métriques, témoignages ou logos clients. Les case studies ne reprennent que des faits réels du portfolio.
 - Prix en euros dans `lib/pricing.ts`.
 
 ## Avant de livrer
-`npm run typecheck && npm run build`, puis contrôle visuel à 1440 px et 390 px, en EN et AR au minimum.
+`npm run typecheck && npm test && npm run build`, puis contrôle visuel à 1440 px et 390 px, en EN et AR au minimum.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
