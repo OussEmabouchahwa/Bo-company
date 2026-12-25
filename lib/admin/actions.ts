@@ -1,11 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { schedule } from "./agenda";
+import { STEPS, schedule } from "./agenda";
 import { all, one, transaction, write } from "./db";
-import { nextMonth, readContact, today } from "./format";
-import { LEAD_STATUSES, PLANS, PROJECT_STATUSES, SERVICES, findOffer, type Plan, type Service } from "./offers";
+import { euro, nextMonth, readContact, today } from "./format";
+import { guarded, readOffer } from "./guarded";
+import { LEAD_STATUS, LEAD_STATUSES, PLANS, PROJECT_STATUS, PROJECT_STATUSES, type Plan, type Service } from "./offers";
 import { Invalid, cents, day, email, id, pick, text, type State } from "./parse";
 import { MIN_PASSWORD, hash, verify } from "./password";
 import { closeSession, forgetTries, openSession, requireAdmin, tooMany, visitorIp } from "./session";
@@ -31,34 +31,6 @@ export async function logout() {
   redirect("/admin/login");
 }
 
-/**
- * Wraps every other action: session first, then the work, then fresh pages.
- * The work returns the message to show, or a page to open. A refused value becomes the message under the form.
- */
-function guarded(work: (fd: FormData) => Promise<string | { go: string } | void>) {
-  return async (_: State, fd: FormData): Promise<State> => {
-    await requireAdmin();
-    let done;
-    try {
-      done = await work(fd);
-    } catch (e) {
-      if (e instanceof Invalid) return { error: e.message };
-      throw e;
-    }
-    revalidatePath("/admin/(panel)", "layout");
-    if (typeof done === "object") redirect(done.go);
-    return { ok: done ?? "Enregistré" };
-  };
-}
-
-/** "video:reel", or "creative:" for a made-to-measure job. */
-function readOffer(fd: FormData) {
-  const [service, name = ""] = text(fd, "offer", 60).split(":");
-  const row = findOffer(service, name);
-  if (!SERVICES.includes(service as Service) || (name && !row)) throw new Invalid("Choisissez une formule de la liste.");
-  return { service, name, price: row ? row.price * 100 : null };
-}
-
 /** The private note of a request, a client or a project. */
 export const saveNote = guarded(async (fd) => {
   const table = pick(fd, "on", ["leads", "clients", "projects"]);
@@ -80,11 +52,15 @@ export const saveLead = guarded(async (fd) => {
 });
 
 export const setLeadStatus = guarded(async (fd) => {
-  await write({ sql: "UPDATE leads SET status = ?, updated_at = ? WHERE id = ?", args: [pick(fd, "status", LEAD_STATUSES), Date.now(), id(fd)] });
+  const status = pick(fd, "status", LEAD_STATUSES);
+  await write({ sql: "UPDATE leads SET status = ?, updated_at = ? WHERE id = ?", args: [status, Date.now(), id(fd)] });
+  return `Étape : ${LEAD_STATUS[status]}`;
 });
 
+/** Its quotes stay: an accepted one is a promise to a client. */
 export const deleteLead = guarded(async (fd) => {
-  await write({ sql: "DELETE FROM leads WHERE id = ?", args: [id(fd)] });
+  const lead = id(fd);
+  await write({ sql: "UPDATE quotes SET lead_id = NULL WHERE lead_id = ?", args: [lead] }, { sql: "DELETE FROM leads WHERE id = ?", args: [lead] });
   return { go: "/admin/demandes" };
 });
 
@@ -103,7 +79,11 @@ export const saveClient = guarded(async (fd) => {
 export const deleteClient = guarded(async (fd) => {
   const client = id(fd);
   if (await one("SELECT 1 FROM projects WHERE client_id = ?", [client])) throw new Invalid("Supprimez d'abord ses projets : l'historique des paiements en dépend.");
-  await write({ sql: "UPDATE leads SET client_id = NULL WHERE client_id = ?", args: [client] }, { sql: "DELETE FROM clients WHERE id = ?", args: [client] });
+  await write(
+    { sql: "UPDATE leads SET client_id = NULL WHERE client_id = ?", args: [client] },
+    { sql: "UPDATE quotes SET client_id = NULL WHERE client_id = ?", args: [client] },
+    { sql: "DELETE FROM clients WHERE id = ?", args: [client] },
+  );
   return { go: "/admin/clients" };
 });
 
@@ -129,6 +109,7 @@ export const createProject = guarded(async (fd) => {
   const plan = pick(fd, "plan", Object.keys(PLANS) as Plan[]);
   if (!p.due && p.price && (plan === "half" || plan === "end")) throw new Invalid("Indiquez la date de livraison : le solde est prévu ce jour-là.");
   const lead = fd.get("lead") ? id(fd, "lead") : null;
+  const quote = fd.get("quote") ? id(fd, "quote") : null;
   const known = fd.get("client") === "new" ? null : await existingClient(fd);
   const name = known ? "" : text(fd, "client_name", 80, "Donnez un nom au nouveau client.");
   const contact = text(fd, "client_contact", 120);
@@ -139,7 +120,9 @@ export const createProject = guarded(async (fd) => {
     const client = known ?? (await insert("INSERT INTO clients (name, company, email, phone, note, created_at) VALUES (?, '', ?, ?, ?, ?)", [name, email, phone, email || phone ? "" : contact, Date.now()]));
     const project = await insert("INSERT INTO projects (client_id, title, service, package, status, price, monthly, start_on, due_on, note) VALUES (?, ?, ?, ?, 'todo', ?, ?, ?, ?, ?)", [client, p.title, p.offer.service, p.offer.name, p.price, Number(plan === "month"), p.start, p.due, note]);
     for (const x of schedule(plan, p.price, p.start, p.due)) await insert("INSERT INTO payments (project_id, label, amount, due_on) VALUES (?, ?, ?, ?)", [project, x.label, x.amount, x.due_on]);
+    for (const label of STEPS[p.offer.service as Service]) await insert("INSERT INTO steps (project_id, label) VALUES (?, ?)", [project, label]);
     if (lead) await tx.execute({ sql: "UPDATE leads SET status = 'won', client_id = ?, updated_at = ? WHERE id = ?", args: [client, Date.now(), lead] });
+    if (quote) await tx.execute({ sql: "UPDATE quotes SET project_id = ?, client_id = ? WHERE id = ?", args: [project, client, quote] });
     return project;
   });
   return { go: `/admin/projets/${project}` };
@@ -157,13 +140,40 @@ export const saveProject = guarded(async (fd) => {
 });
 
 export const moveProject = guarded(async (fd) => {
-  await write({ sql: "UPDATE projects SET status = ? WHERE id = ?", args: [pick(fd, "status", PROJECT_STATUSES), id(fd)] });
+  const status = pick(fd, "status", PROJECT_STATUSES);
+  await write({ sql: "UPDATE projects SET status = ? WHERE id = ?", args: [status, id(fd)] });
+  return `Étape : ${PROJECT_STATUS[status]}`;
 });
 
 export const deleteProject = guarded(async (fd) => {
   const project = id(fd);
-  await write({ sql: "DELETE FROM payments WHERE project_id = ?", args: [project] }, { sql: "DELETE FROM projects WHERE id = ?", args: [project] });
+  await write(
+    { sql: "DELETE FROM payments WHERE project_id = ?", args: [project] },
+    { sql: "DELETE FROM steps WHERE project_id = ?", args: [project] },
+    { sql: "UPDATE quotes SET project_id = NULL WHERE project_id = ?", args: [project] },
+    { sql: "DELETE FROM projects WHERE id = ?", args: [project] },
+  );
   return { go: "/admin/projets" };
+});
+
+/* ---------- étapes ---------- */
+
+export const toggleStep = guarded(async (fd) => {
+  await write({ sql: "UPDATE steps SET done_at = ? WHERE id = ?", args: [fd.get("done") === "1" ? Date.now() : null, id(fd)] });
+});
+
+export const addStep = guarded(async (fd) => {
+  await write({ sql: "INSERT INTO steps (project_id, label) SELECT id, ? FROM projects WHERE id = ?", args: [text(fd, "label", 120, "Écrivez l'étape."), id(fd, "project")] });
+});
+
+export const removeStep = guarded(async (fd) => {
+  await write({ sql: "DELETE FROM steps WHERE id = ?", args: [id(fd)] });
+});
+
+/** For a project made before the steps existed, or emptied by hand. */
+export const addUsualSteps = guarded(async (fd) => {
+  const p = await one<{ id: number; service: Service }>("SELECT id, service FROM projects WHERE id = ?", [id(fd)]);
+  if (p) await write(...STEPS[p.service].map((label) => ({ sql: "INSERT INTO steps (project_id, label) VALUES (?, ?)", args: [p.id, label] })));
 });
 
 /* ---------- paiements ---------- */
@@ -180,18 +190,43 @@ export const savePayment = guarded(async (fd) => {
 });
 
 export const markPaid = guarded(async (fd) => {
-  await write({ sql: "UPDATE payments SET paid_on = ? WHERE id = ? AND paid_on IS NULL", args: [today(), id(fd)] });
+  const payment = id(fd);
+  await write({ sql: "UPDATE payments SET paid_on = ? WHERE id = ? AND paid_on IS NULL", args: [today(), payment] });
+  const row = await one<{ amount: number }>("SELECT amount FROM payments WHERE id = ?", [payment]);
+  return row ? `${euro(row.amount)} encaissés` : "Ce paiement n'existe plus";
+});
+
+export const markUnpaid = guarded(async (fd) => {
+  await write({ sql: "UPDATE payments SET paid_on = NULL WHERE id = ?", args: [id(fd)] });
 });
 
 export const deletePayment = guarded(async (fd) => {
   await write({ sql: "DELETE FROM payments WHERE id = ?", args: [id(fd)] });
 });
 
-/** Next payment of a monthly project, one month after the last one. */
+/** Next payment of a monthly project, one month after the last one. Its steps start again. */
 export const addMonth = guarded(async (fd) => {
   const p = await one<{ id: number; price: number; start_on: string; last: string | null }>("SELECT id, price, start_on, (SELECT max(due_on) FROM payments WHERE project_id = projects.id) AS last FROM projects WHERE id = ?", [id(fd)]);
   if (!p) throw new Invalid("Ce projet n'existe plus. Rechargez la page.");
-  await write({ sql: "INSERT INTO payments (project_id, label, amount, due_on) VALUES (?, 'Mensualité', ?, ?)", args: [p.id, p.price, p.last ? nextMonth(p.last) : p.start_on] });
+  await write(
+    { sql: "INSERT INTO payments (project_id, label, amount, due_on) VALUES (?, 'Mensualité', ?, ?)", args: [p.id, p.price, p.last ? nextMonth(p.last) : p.start_on] },
+    { sql: "UPDATE steps SET done_at = NULL WHERE project_id = ?", args: [p.id] },
+  );
+  return "Mois ajouté, les étapes repartent à zéro";
+});
+
+/* ---------- notifications et objectif ---------- */
+
+/** Called by the bell when it opens. Nothing on the page changes, so nothing is reloaded. */
+export async function markSeen(keys: string[]) {
+  await requireAdmin();
+  const now = Date.now();
+  const known = keys.filter((key) => typeof key === "string" && key.length < 80).slice(0, 200);
+  if (known.length) await write(...known.map((key) => ({ sql: "INSERT INTO seen (key, at) VALUES (?, ?) ON CONFLICT (key) DO NOTHING", args: [key, now] })));
+}
+
+export const saveGoal = guarded(async (fd) => {
+  await write({ sql: "INSERT INTO settings (key, value) VALUES ('goal', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", args: [String(cents(fd, "goal") ?? 0)] });
 });
 
 /* ---------- compte ---------- */

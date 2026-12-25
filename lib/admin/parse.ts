@@ -30,8 +30,10 @@ export function pick<T extends string>(fd: FormData, key: string, list: readonly
 }
 
 /** "1 250,50" or "1250.5" gives 125050 cents. Empty gives null. */
-export function cents(fd: FormData, key: string) {
-  const raw = String(fd.get(key) ?? "").replace(/[\s€]/g, "").replace(",", ".");
+export const cents = (fd: FormData, key: string) => amount(String(fd.get(key) ?? ""));
+
+export function amount(typed: string) {
+  const raw = typed.replace(/[\s€]/g, "").replace(",", ".");
   if (!raw) return null;
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(raw)) throw new Invalid("Le montant n'est pas valide. Exemple : 150 ou 49,90.");
   return Math.round(Number(raw) * 100);

@@ -24,6 +24,10 @@ Next.js 16 App Router, TypeScript strict, Tailwind v4 (`@theme` dans `app/global
 - Toute lecture passe par `lib/admin/data.ts` et toute écriture par `guarded()` dans `lib/admin/actions.ts` : les deux vérifient la session. Ne jamais lire la base depuis une page ou un composant.
 - Tout ce qui vient d'un formulaire passe par `lib/admin/parse.ts`. Argent en centimes, jours en `AAAA-MM-JJ`, fuseau Africa/Tunis.
 - Services, formules et prix viennent de `lib/admin/offers.ts`, qui lit `lib/pricing.ts` et `content/fr.ts`.
+- Décor : un projecteur lime (`.spot`, un angle par section) derrière des panneaux de verre (`.glass`). Le faisceau laisse le coin en haut à gauche sombre, où sont les titres. Une fenêtre sort de son bouton avec `morph()`. Pas d'autre couleur de lumière.
+- Une surface avec `backdrop-filter` ne contient jamais une fenêtre qui en a un aussi : le verre est un calque à part (voir `Topbar.tsx`).
+- Un formulaire qui modifie une fiche a une `key` faite de ses valeurs. Une action réversible passe par `undo`.
+- Les devis (`/devis/[token]`) sont lus par les clients : textes dans `content/*.ts → quote`, 4 langues, et `/ar` à vérifier.
 - Un retard s'affiche en blanc avec une icône et le mot, pas en rouge : le lime reste la seule couleur.
 - Après un changement : `npm test`, puis `npm run demo` pour regarder. Ne jamais mettre de vraies données dans la démo.
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { deletePayment, markPaid, savePayment } from "@/lib/admin/actions";
+import { deletePayment, markPaid, markUnpaid, savePayment } from "@/lib/admin/actions";
 import { count } from "@/lib/admin/agenda";
 import type { Payment } from "@/lib/admin/data";
 import { daysBetween, euro, shortDay, today, whatsapp } from "@/lib/admin/format";
+import { message } from "@/lib/admin/messages";
 import { cx } from "@/lib/utils";
 import { ActionButton, Form, Sheet } from "./forms";
 import { Chip, Field, Money, QUIET } from "./ui";
@@ -26,7 +27,7 @@ export function Payments({ list, project = true }: { list: Payment[]; project?: 
     <div className="@container">
       <ul className="@2xl:grid @2xl:grid-cols-[1fr_auto_auto_auto] @2xl:gap-x-6">
         {list.map((p) => {
-          const remind = p.late && whatsapp(p.phone, `Bonjour ${p.client}, petit rappel pour « ${p.title} » : ${p.label.toLowerCase()} de ${euro(p.amount)}, prévu le ${shortDay(p.due_on)}. Merci !`);
+          const remind = p.late && whatsapp(p.phone, message("reminder", p.locale, { name: p.client, title: p.title, amount: p.amount, day: p.due_on }));
           return (
             <li key={p.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 border-b border-ink/10 py-4 last:border-0 @2xl:col-span-4 @2xl:grid-cols-subgrid @2xl:gap-x-6">
               {project ? (
@@ -49,7 +50,7 @@ export function Payments({ list, project = true }: { list: Payment[]; project?: 
                     </a>
                   )}
                   {!p.paid_on && (
-                    <ActionButton action={markPaid} values={{ id: p.id }} icon="check" look={cx(QUIET, "hover:!border-lime")}>
+                    <ActionButton action={markPaid} values={{ id: p.id }} undo={{ action: markUnpaid, values: { id: p.id } }} icon="check" look={cx(QUIET, "hover:!border-lime")}>
                       Payé
                     </ActionButton>
                   )}

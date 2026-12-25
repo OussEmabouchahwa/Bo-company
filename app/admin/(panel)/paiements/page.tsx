@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Payments } from "@/components/admin/payments";
-import { Empty, Filters, PANEL, PageHead, QUIET } from "@/components/admin/ui";
+import { CELL, Empty, Filters, PANEL, PageHead, QUIET } from "@/components/admin/ui";
 import { getPaid, getReceived, getUnpaid, type Payment } from "@/lib/admin/data";
 import { euro, monthName, today } from "@/lib/admin/format";
 import { cx } from "@/lib/utils";
@@ -34,9 +34,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           Télécharger pour Excel
         </a>
       </PageHead>
-      <dl className="mb-5 grid grid-cols-2 overflow-hidden rounded-3xl bg-ink/10 ring-1 ring-ink/10 [gap:1px] xl:grid-cols-4">
+      <dl className="glass mb-5 grid grid-cols-2 xl:grid-cols-4">
         {figures.map(([label, value]) => (
-          <div key={label} className="bg-panel p-4 md:p-6">
+          <div key={label} className={CELL}>
             <dt className="text-sm text-ink/75">{label}</dt>
             <dd className="mt-2 text-[1.5rem] font-bold leading-none tracking-tight tabular-nums md:text-[1.9rem]">{euro(value)}</dd>
           </div>

@@ -3,12 +3,15 @@ import type { ComponentProps, ReactNode } from "react";
 import Logo from "@/components/Logo";
 import { OFFERS } from "@/lib/admin/offers";
 import { cx } from "@/lib/utils";
+import Drop from "./Drop";
 
 /** Small pieces shared by the admin pages. No state here: what moves is in forms.tsx. */
 
-export const PANEL = "rounded-3xl bg-panel p-5 ring-1 ring-ink/10 md:p-7";
+export const PANEL = "glass p-5 md:p-7";
+/** One figure of a strip of four: hairlines between them, never around. */
+export const CELL = "relative flex flex-col border-ink/10 p-4 transition-colors odd:border-e hover:bg-ink/[0.04] first:rounded-ss-[28px] last:rounded-ee-[28px] md:p-6 xl:border-e xl:last:border-e-0 max-xl:[&:nth-child(n+3)]:border-t";
 export const PILL = "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors lg:min-h-10";
-export const QUIET = `${PILL} border-ink/25 hover:border-ink`;
+export const QUIET = `${PILL} border-ink/25 bg-black/40 hover:border-ink`;
 
 const ICONS = {
   home: "M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z",
@@ -27,24 +30,34 @@ const ICONS = {
   chat: "M4 19.5 5.2 15.5A7.75 7.75 0 1 1 8.3 18.5z",
   mail: "M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5",
   file: "M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14",
+  bell: "M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15zM10 21h4",
+  side: "M4 5h16v14H4zM9.5 5v14",
+  doc: "M6 3.5h8l4 4V20.5H6zM14 3.5v4h4M9 12h6M9 16h4",
+  chart: "M4 20h16M7 20v-6M12 20V5M17 20v-9",
+  undo: "M9 7H15a5 5 0 0 1 0 10H8M9 7l-3.5 0M9 3.5 5.5 7 9 10.5",
+  copy: "M9 9h11v11H9zM15 9V4H4v11h5",
+  print: "M7 8V4h10v4M7 17H4V8h16v9h-3M7 14h10v6H7z",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.8-4 3.5-6 7.5-6s6.7 2 7.5 6",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1",
   search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20",
 };
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
+/** 20 px unless the class gives another size. */
+export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={cx("shrink-0", className)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={cx("shrink-0", !/\bsize-/.test(className) && "size-5", className)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={ICONS[name]} />
     </svg>
   );
 }
 
-/** Same lockup as the header of the site. */
-export function Brand({ href, dark }: { href: string; dark?: boolean }) {
+/** Same lockup as the header of the site. `short`: only the mark stays. */
+export function Brand({ href, dark, short }: { href: string; dark?: boolean; short?: boolean }) {
   return (
     <Link href={href} className="flex min-h-11 w-fit items-center gap-3" aria-label="BO Studio">
       <Logo className="h-[22px] w-auto" />
-      <span className="text-[0.78rem] font-bold tracking-[0.18em]">
+      <span className={cx("text-[0.78rem] font-bold tracking-[0.18em] transition-opacity duration-200", short && "opacity-0")}>
         STUDIO<sup className={cx("ms-0.5", !dark && "text-lime")}>®</sup>
       </span>
     </Link>
@@ -53,7 +66,7 @@ export function Brand({ href, dark }: { href: string; dark?: boolean }) {
 
 export function PageHead({ title, sub, back, children }: { title: string; sub?: ReactNode; back?: { href: string; label: string }; children?: ReactNode }) {
   return (
-    <header className="mb-6 lg:mb-8">
+    <header className="halo mb-6 lg:mb-8">
       {back && (
         <Link href={back.href} className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink/70 hover:text-ink">
           <Icon name="back" className="size-4" /> {back.label}
@@ -66,7 +79,7 @@ export function PageHead({ title, sub, back, children }: { title: string; sub?: 
           </h1>
           {sub && <p className="mt-2 text-ink/70">{sub}</p>}
         </div>
-        {children && <div className="flex flex-wrap gap-2">{children}</div>}
+        {children && <div className="flex flex-wrap gap-2 [text-shadow:none]">{children}</div>}
       </div>
     </header>
   );
@@ -111,13 +124,16 @@ export function Facts({ items }: { items: [string, ReactNode][] }) {
 /** Row of filters. The count is hidden when there is none. */
 export function Filters({ label, items }: { label: string; items: { href: string; label: string; count?: number; active: boolean }[] }) {
   return (
-    <nav aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
-      {items.map((f) => (
-        <Link key={f.href} href={f.href} scroll={false} aria-current={f.active ? "page" : undefined} className={cx(PILL, f.active ? "border-ink bg-ink text-bg" : "border-ink/25 hover:border-ink")}>
-          {f.label}
-          {!!f.count && <span className="tabular-nums opacity-70">{f.count}</span>}
-        </Link>
-      ))}
+    <nav aria-label={label} className="no-scrollbar -mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+      <div className="glass relative flex w-max rounded-full! p-1.5">
+        <Drop active={items.find((f) => f.active)?.href ?? ""} className="rounded-full bg-ink" />
+        {items.map((f) => (
+          <Link key={f.href} href={f.href} scroll={false} aria-current={f.active ? "page" : undefined} className={cx("relative flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-300 lg:min-h-10", f.active ? "text-bg" : "text-ink/75 hover:text-ink")}>
+            {f.label}
+            {!!f.count && <span className="tabular-nums opacity-80">{f.count}</span>}
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 }
@@ -128,14 +144,14 @@ export function SearchBox({ action, value, label, placeholder, keep }: { action:
     <form action={action} role="search" className="relative xl:w-80">
       {Object.entries(keep ?? {}).map(([name, kept]) => kept && <input key={name} type="hidden" name={name} value={kept} />)}
       <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-ink/60" />
-      <input type="search" name="q" defaultValue={value} placeholder={placeholder} aria-label={label} className="h-11 w-full rounded-full border border-ink/25 bg-transparent pe-4 ps-11 text-base outline-none placeholder:text-mute focus:border-lime lg:text-[15px]" />
+      <input type="search" name="q" defaultValue={value} placeholder={placeholder} aria-label={label} className="h-12 w-full rounded-full border border-ink/20 bg-black/40 pe-4 ps-11 text-base outline-none placeholder:text-mute focus:border-lime lg:text-[15px]" />
     </form>
   );
 }
 
 /* ---------- form fields ---------- */
 
-const BOX = "w-full rounded-xl border border-ink/20 bg-bg px-4 text-base text-ink outline-none transition-colors placeholder:text-mute hover:border-ink/40 focus:border-lime lg:text-[15px]";
+const BOX = "w-full rounded-xl border border-ink/20 bg-black/40 px-4 text-base text-ink outline-none transition-colors placeholder:text-mute hover:border-ink/40 focus:border-lime lg:text-[15px]";
 
 function Label({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (

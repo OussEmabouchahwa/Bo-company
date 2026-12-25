@@ -1,34 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import NewProject from "@/components/admin/NewProject";
+import { ProjectForm } from "@/components/admin/NewProject";
 import NoteForm from "@/components/admin/NoteForm";
 import { ActionButton, Sheet, Steps } from "@/components/admin/forms";
 import { LeadForm } from "@/components/admin/leads";
+import { QuoteChip, QuoteForm } from "@/components/admin/quotes";
 import { Facts, Icon, PANEL, PageHead, QUIET } from "@/components/admin/ui";
 import { deleteLead, setLeadStatus } from "@/lib/admin/actions";
 import { getClients, getLead } from "@/lib/admin/data";
 import { ago, euro, readContact, whatsapp } from "@/lib/admin/format";
+import { message } from "@/lib/admin/messages";
 import { LEAD_STATUS, offerName } from "@/lib/admin/offers";
-import { cx } from "@/lib/utils";
+import { getLeadQuotes } from "@/lib/admin/quotes";
 
 export const metadata: Metadata = { title: "Demande" };
 
-/** First words of the answer, in the language the visitor used on the site. */
-const HELLO: Record<string, (name: string) => string> = {
-  fr: (name) => `Bonjour ${name}, c'est Oussema de BO Studio. Merci pour votre demande.`,
-  en: (name) => `Hello ${name}, this is Oussema from BO Studio. Thank you for your request.`,
-  es: (name) => `Hola ${name}, soy Oussema de BO Studio. Gracias por tu solicitud.`,
-  ar: (name) => `مرحبا ${name}، أنا أسامة من BO Studio. شكرا على طلبك.`,
-};
 const LANGUAGE: Record<string, string> = { fr: "français", en: "anglais", es: "espagnol", ar: "arabe" };
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   const lead = await getLead(Number((await params).id) || 0);
   if (!lead) notFound();
-  const clients = await getClients();
+  const [clients, quotes] = await Promise.all([getClients(), getLeadQuotes(lead.id)]);
   const { email, phone } = readContact(lead.contact);
-  const hello = (HELLO[lead.locale] ?? HELLO.fr)(lead.name).replace(/ ([,،])/, "$1");
+  const hello = message("hello", lead.locale, { name: lead.name });
   const chat = whatsapp(phone, hello);
   return (
     <>
@@ -36,16 +31,25 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         <Sheet label="Modifier" title="Modifier la demande" look="btn btn-ghost btn-sm">
           <LeadForm key={lead.updated_at} lead={lead} />
         </Sheet>
-        {lead.status !== "won" && <NewProject key={lead.updated_at} clients={clients} lead={lead} label="Créer le projet" look={cx("btn btn-sm", chat || email ? "btn-ghost" : "btn-lime")} />}
+        {lead.status !== "won" && (
+          <Sheet key={`p${lead.updated_at}`} label="Créer le projet" title="Créer le projet" look="btn btn-ghost btn-sm">
+            <ProjectForm clients={clients} lead={lead} />
+          </Sheet>
+        )}
         {chat && (
-          <a href={chat} target="_blank" rel="noopener noreferrer" className="btn btn-lime btn-sm">
+          <a href={chat} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
             <Icon name="chat" className="size-4" /> Répondre sur WhatsApp
           </a>
         )}
         {email && (
-          <a href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("BO Studio")}&body=${encodeURIComponent(hello)}`} className={cx("btn btn-sm", chat ? "btn-ghost" : "btn-lime")}>
+          <a href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("BO Studio")}&body=${encodeURIComponent(hello)}`} className="btn btn-ghost btn-sm">
             <Icon name="mail" className="size-4" /> Écrire un e-mail
           </a>
+        )}
+        {lead.status !== "won" && (
+          <Sheet key={`q${lead.updated_at}`} label="Préparer le devis" title="Préparer le devis" icon="doc">
+            <QuoteForm lead={lead} />
+          </Sheet>
         )}
       </PageHead>
 
@@ -75,7 +79,27 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             />
           </div>
         </section>
-        <NoteForm on="leads" id={lead.id} note={lead.note} />
+        <div className="flex flex-col gap-4">
+          {quotes.length > 0 && (
+            <section className={PANEL}>
+              <h2 className="font-semibold">Devis</h2>
+              <ul className="mt-1">
+                {quotes.map((q) => (
+                  <li key={q.id} className="relative flex items-center justify-between gap-4 border-b border-ink/10 py-3.5 last:border-0">
+                    <p className="min-w-0">
+                      <Link href={`/admin/devis/${q.id}`} className="block truncate font-semibold after:absolute after:inset-0">
+                        {euro(q.total)}
+                      </Link>
+                      <span className="block truncate text-sm text-ink/65">{q.number}</span>
+                    </p>
+                    <QuoteChip state={q.state} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <NoteForm on="leads" id={lead.id} note={lead.note} />
+        </div>
       </div>
 
       <div className="mt-6 flex justify-end">

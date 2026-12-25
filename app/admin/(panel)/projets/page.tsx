@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Board from "@/components/admin/Board";
-import NewProject from "@/components/admin/NewProject";
+import { OpenSheet } from "@/components/admin/forms";
 import { Empty, Filters, PageHead } from "@/components/admin/ui";
 import { count } from "@/lib/admin/agenda";
-import { getClients, getProjects } from "@/lib/admin/data";
+import { getProjects } from "@/lib/admin/data";
 import { daysBetween, euro, shortDay, today } from "@/lib/admin/format";
 import { PROJECT_STATUS, SERVICE, SERVICES } from "@/lib/admin/offers";
 
@@ -19,7 +19,7 @@ const COLUMNS = [
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ service?: string }> }) {
   const wanted = (await searchParams).service;
   const service = SERVICES.find((s) => s === wanted) ?? null;
-  const [projects, clients] = await Promise.all([getProjects(service), getClients()]);
+  const projects = await getProjects(service);
   const day = today();
   const cards = projects.map((p) => {
     const late = p.status !== "done" && !!p.due_on && p.due_on < day;
@@ -31,15 +31,16 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       service: SERVICE[p.service],
       price: `${euro(p.price)}${p.monthly ? " / mois" : ""}`,
       due: p.due_on ? { late, text: late ? `Retard de ${count(daysBetween(p.due_on, day), "jour")}` : shortDay(p.due_on) } : null,
-      paid: p.paid + p.owed ? Math.round((p.paid / (p.paid + p.owed)) * 100) : 0,
+      paid: p.paid + p.owed ? Math.round((p.paid / (p.paid + p.owed)) * 100) : null,
+      work: p.steps ? { done: p.steps_done, all: p.steps } : null,
     };
   });
   // the most recent deliveries first
   const done = cards.filter((c) => c.status === "done").reverse();
   return (
     <>
-      <PageHead title="Projets" sub="Le trait sous chaque projet montre la part déjà payée.">
-        <NewProject clients={clients} />
+      <PageHead title="Projets" sub="Le trait montre l'avancement du travail. Glissez une carte ou appuyez sur son bouton pour changer d'étape.">
+        <OpenSheet sheet="new-project">Nouveau projet</OpenSheet>
       </PageHead>
       <div className="mb-5">
         <Filters label="Filtrer par service" items={[{ href: "/admin/projets", label: "Tous", active: !service }, ...SERVICES.map((s) => ({ href: `/admin/projets?service=${s}`, label: SERVICE[s], active: s === service }))]} />

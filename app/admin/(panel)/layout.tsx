@@ -1,63 +1,73 @@
-import Link from "next/link";
-import Nav from "@/components/admin/Nav";
-import { Brand, Icon } from "@/components/admin/ui";
+import { cookies } from "next/headers";
+import ClientForm from "@/components/admin/ClientForm";
+import Dock from "@/components/admin/Dock";
+import { ProjectForm } from "@/components/admin/NewProject";
+import Sidebar, { type Counts } from "@/components/admin/Sidebar";
+import { Spotlight } from "@/components/admin/Spotlight";
+import Toasts from "@/components/admin/Toasts";
+import Topbar from "@/components/admin/Topbar";
+import { Sheet } from "@/components/admin/forms";
+import { LeadForm } from "@/components/admin/leads";
+import { QuoteForm } from "@/components/admin/quotes";
+import { Icon } from "@/components/admin/ui";
 import { logout } from "@/lib/admin/actions";
-import { countNewLeads } from "@/lib/admin/data";
+import { getAgenda, getClients, getReceived, getSetting } from "@/lib/admin/data";
 import { isDemo } from "@/lib/admin/db";
+import { euro, monthName } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
-
-const ROUND = "grid size-11 place-items-center rounded-full text-ink/70 transition-colors hover:bg-ink/10 hover:text-ink";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
-  const waiting = await countNewLeads();
-  const signOut = (
-    <form action={logout}>
-      <button className={ROUND} aria-label="Se déconnecter" title="Se déconnecter">
-        <Icon name="out" />
-      </button>
-    </form>
-  );
+  const [agenda, clients, received, aim, jar] = await Promise.all([getAgenda(), getClients(), getReceived(), getSetting("goal"), cookies()]);
+  const late = agenda.unpaid.filter((p) => p.late).length;
+  const counts: Counts = {
+    "/admin/demandes": { n: agenda.fresh.length, lime: true, says: "nouvelles" },
+    "/admin/devis": { n: agenda.accepted.length, lime: true, says: "acceptés" },
+    "/admin/paiements": { n: late, says: "en retard" },
+  };
   return (
-    <div className="lg:grid lg:grid-cols-[236px_1fr]">
+    <>
+      <Spotlight />
       <a href="#main" className="skip">
         Aller au contenu
       </a>
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-e border-ink/10 px-4 pb-5 pt-7 lg:flex">
-        <div className="mb-8 px-3">
-          <Brand href="/admin" />
+      <div className="lg:flex">
+        <Sidebar counts={counts} folded={jar.get("regie_menu")?.value === "small"} goal={aim ? { share: received.month / aim, got: euro(received.month), aim: euro(aim), month: monthName(agenda.day.slice(0, 7)) } : null} />
+        <div className="min-w-0 flex-1 pt-3 lg:px-3.5 lg:pt-3.5">
+          <Topbar
+            name={admin.name}
+            email={admin.email}
+            notices={agenda.notices}
+            signOut={
+              <form action={logout}>
+                <button className="flex min-h-12 w-full items-center gap-3.5 rounded-2xl px-3 font-semibold hover:bg-ink/[0.08]">
+                  <Icon name="out" className="text-ink/70" /> Se déconnecter
+                </button>
+              </form>
+            }
+          />
+          <main id="main" className="mx-auto max-w-[1400px] px-4 pb-36 pt-7 lg:px-3 lg:pb-10 lg:pt-9">
+            {isDemo && <p className="mb-6 w-fit rounded-full px-4 py-2 text-sm text-ink/80 ring-1 ring-inset ring-ink/20">Démo : données d'exemple, effacées à chaque lancement.</p>}
+            {children}
+          </main>
         </div>
-        <Nav waiting={waiting} />
-        <div className="mt-auto pt-8">
-          <a href="/fr" target="_blank" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-ink/65 hover:text-ink">
-            Voir le site <span className="arrow">↗</span>
-          </a>
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-ink/10 pt-4 ps-3">
-            <p className="min-w-0 text-sm">
-              <span className="block truncate font-semibold">{admin.name}</span>
-              <span className="block truncate text-ink/60">{admin.email}</span>
-            </p>
-            {signOut}
-          </div>
-        </div>
-      </aside>
-
-      <div className="min-w-0">
-        <header className="flex items-center justify-between border-b border-ink/10 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
-          <Brand href="/admin" />
-          <div className="flex">
-            <Link href="/admin/reglages" className={ROUND} aria-label="Réglages">
-              <Icon name="gear" />
-            </Link>
-            {signOut}
-          </div>
-        </header>
-        {isDemo && <p className="border-b border-ink/10 bg-panel2 px-4 py-2.5 text-center text-sm text-ink/80">Démo : données d'exemple, effacées à chaque lancement. N'y mettez rien d'important.</p>}
-        <main id="main" className="mx-auto max-w-[1360px] px-4 pb-32 pt-7 lg:px-10 lg:pb-16 lg:pt-10">
-          {children}
-        </main>
       </div>
-      <Nav waiting={waiting} bar />
-    </div>
+      <Dock counts={counts} />
+      <Toasts />
+
+      {/* opened from the search window, the top bar and the pages */}
+      <Sheet id="new-lead" title="Nouvelle demande">
+        <LeadForm />
+      </Sheet>
+      <Sheet id="new-quote" title="Nouveau devis">
+        <QuoteForm />
+      </Sheet>
+      <Sheet id="new-project" title="Nouveau projet">
+        <ProjectForm clients={clients} />
+      </Sheet>
+      <Sheet id="new-client" title="Nouveau client">
+        <ClientForm />
+      </Sheet>
+    </>
   );
 }

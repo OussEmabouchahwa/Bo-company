@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
+import Checklist from "@/components/admin/Checklist";
 import NoteForm from "@/components/admin/NoteForm";
+import WriteTo, { projectMessages } from "@/components/admin/WriteTo";
 import { ActionButton, Form, Sheet, Steps } from "@/components/admin/forms";
 import { PaymentForm, Payments } from "@/components/admin/payments";
 import { Facts, Field, Icon, Money, OfferSelect, PANEL, PageHead, QUIET, Select } from "@/components/admin/ui";
 import { addMonth, deleteProject, moveProject, saveProject } from "@/lib/admin/actions";
-import { getClients, getProject, getProjectPayments } from "@/lib/admin/data";
-import { euro, relativeDay, shortDay, whatsapp } from "@/lib/admin/format";
+import { getClients, getProject, getProjectPayments, getSteps } from "@/lib/admin/data";
+import { euro, relativeDay, shortDay } from "@/lib/admin/format";
 import { PROJECT_STATUS, offerName } from "@/lib/admin/offers";
 
 export const metadata: Metadata = { title: "Projet" };
@@ -15,17 +18,11 @@ export const metadata: Metadata = { title: "Projet" };
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const project = await getProject(Number((await params).id) || 0);
   if (!project) notFound();
-  const [payments, clients] = await Promise.all([getProjectPayments(project.id), getClients()]);
+  const [payments, clients, steps] = await Promise.all([getProjectPayments(project.id), getClients(), getSteps(project.id)]);
   const planned = project.paid + project.owed;
-  const chat = whatsapp(project.phone, `Bonjour ${project.client}, `);
   return (
     <>
       <PageHead title={project.title} back={{ href: "/admin/projets", label: "Projets" }} sub={`${offerName(project.service, project.package)}${project.due_on && project.status !== "done" ? ` · livraison ${relativeDay(project.due_on)}` : ""}`}>
-        {chat && (
-          <a href={chat} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-            <Icon name="chat" className="size-4" /> WhatsApp
-          </a>
-        )}
         <Sheet label="Modifier" title="Modifier le projet" look="btn btn-ghost btn-sm">
           <Form key={[project.title, project.client_id, project.service, project.package, project.price, project.monthly, project.start_on, project.due_on].join()} action={saveProject} submit="Enregistrer">
             <input type="hidden" name="id" value={project.id} />
@@ -50,12 +47,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             </label>
           </Form>
         </Sheet>
+        <WriteTo phone={project.phone} email={project.email} messages={projectMessages(project, payments.find((p) => p.late))} />
       </PageHead>
 
       <Steps action={moveProject} id={project.id} steps={PROJECT_STATUS} current={project.status} label="Étape du projet" />
 
       <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr] xl:items-start">
         <div className="flex flex-col gap-4">
+          <ViewTransition name={`projet-${project.id}`} share="morph" default="none">
+            <section className={PANEL}>
+              <Checklist project={project.id} steps={steps} />
+            </section>
+          </ViewTransition>
           <section className={PANEL}>
             <h2 className="text-sm text-ink/75">Payé</h2>
             <p className="mt-2 text-[2.2rem] font-bold leading-none tracking-tight tabular-nums">

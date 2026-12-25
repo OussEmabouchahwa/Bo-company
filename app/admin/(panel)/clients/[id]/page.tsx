@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ClientForm from "@/components/admin/ClientForm";
-import NewProject from "@/components/admin/NewProject";
+import { ProjectForm } from "@/components/admin/NewProject";
 import NoteForm from "@/components/admin/NoteForm";
 import { ActionButton, Sheet } from "@/components/admin/forms";
 import { LeadChip } from "@/components/admin/leads";
@@ -38,7 +38,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <Sheet label="Modifier" title="Modifier le client" look="btn btn-ghost btn-sm">
           <ClientForm key={[client.name, client.company, client.phone, client.email].join()} client={client} />
         </Sheet>
-        <NewProject clients={clients} client={client.id} />
+        <Sheet label="Nouveau projet" title="Nouveau projet" icon="plus">
+          <ProjectForm clients={clients} client={client.id} />
+        </Sheet>
       </PageHead>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr] xl:items-start">
         <div className="flex flex-col gap-4">

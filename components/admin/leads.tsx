@@ -1,7 +1,7 @@
 import { saveLead } from "@/lib/admin/actions";
 import type { Lead } from "@/lib/admin/data";
 import { LEAD_STATUS, type LeadStatus } from "@/lib/admin/offers";
-import { Form, Sheet } from "./forms";
+import { Form } from "./forms";
 import { Area, Chip, Field, Money, OfferSelect } from "./ui";
 
 export function LeadChip({ status }: { status: LeadStatus }) {
@@ -25,9 +25,3 @@ export function LeadForm({ lead }: { lead?: Lead }) {
     </Form>
   );
 }
-
-export const NewLead = ({ look }: { look?: string }) => (
-  <Sheet label="Nouvelle demande" title="Nouvelle demande" icon="plus" look={look}>
-    <LeadForm />
-  </Sheet>
-);

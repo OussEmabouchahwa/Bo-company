@@ -20,13 +20,17 @@ export function last12Months(day: string) {
   return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m - 12 + i, 1)).toISOString().slice(0, 7));
 }
 
-export const euro = (cents: number) => new Intl.NumberFormat("fr", { style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger" }).format(cents / 100);
+/** Arabic text, but the digits everyone uses in Tunisia. */
+const tag = (locale: string) => (locale === "ar" ? "ar-TN-u-nu-latn" : locale);
 
-const date = (day: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr", { timeZone: "UTC", ...options }).format(Date.parse(day));
+export const euro = (cents: number, locale = "fr") => new Intl.NumberFormat(tag(locale), { style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger" }).format(cents / 100);
+
+const date = (day: string, options: Intl.DateTimeFormatOptions, locale = "fr") => new Intl.DateTimeFormat(tag(locale), { timeZone: "UTC", ...options }).format(Date.parse(day));
 export const monthName = (month: string, style: "long" | "short" = "long") => date(`${month}-01`, { month: style });
 export const longDay = (day: string) => date(day, { weekday: "long", day: "numeric", month: "long" });
 /** The year is only written when the day is more than six months away. */
-export const shortDay = (day: string) => date(day, { day: "numeric", month: "short", ...(Math.abs(daysBetween(today(), day)) > 183 && { year: "numeric" }) });
+export const shortDay = (day: string, locale?: string) => date(day, { day: "numeric", month: "short", ...(Math.abs(daysBetween(today(), day)) > 183 && { year: "numeric" }) }, locale);
+export const fullDay = (day: string, locale?: string) => date(day, { day: "numeric", month: "long", year: "numeric" }, locale);
 
 /** "aujourd'hui", "demain", "il y a 3 jours" */
 export const relativeDay = (day: string) => new Intl.RelativeTimeFormat("fr", { numeric: "auto" }).format(daysBetween(today(), day), "day");
@@ -53,4 +57,16 @@ export function whatsapp(phone: string, text: string) {
   const digits = phone.replace(/\D/g, "").replace(/^00/, "");
   if (digits.length < 8) return null;
   return `https://wa.me/${digits.length === 8 ? "216" : ""}${digits}?text=${encodeURIComponent(text)}`;
+}
+
+/** Letters without accents or capitals: "Lucía" is found with "lucia". */
+export const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** True when every word typed is somewhere in the texts. Numbers also match a phone written with spaces. */
+export function matches(query: string, ...texts: string[]) {
+  const all = fold(texts.join(" "));
+  const digits = all.replace(/[^\d]/g, "");
+  return fold(query)
+    .split(/\s+/)
+    .every((word) => all.includes(word) || (/^\+?\d{3,}$/.test(word) && digits.includes(word.replace("+", ""))));
 }

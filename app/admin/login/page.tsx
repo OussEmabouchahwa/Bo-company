@@ -43,8 +43,9 @@ export default async function LoginPage() {
         </div>
       </section>
 
-      <section className="flex items-start px-5 py-10 lg:items-center lg:justify-center lg:p-11">
-        <div className="mx-auto w-full max-w-[400px]">
+      <section className="relative isolate flex items-start overflow-hidden px-3 py-6 lg:items-center lg:justify-center lg:p-11">
+        <div className="spot absolute!" data-scene="login" aria-hidden />
+        <div className="glass mx-auto w-full max-w-[460px] p-6 md:p-10">
           <h2 className="text-2xl font-bold lg:text-[1.75rem]">Connexion</h2>
           <p className="mb-8 mt-2 text-ink/70">Espace réservé à BO Studio.</p>
           {problem ? (

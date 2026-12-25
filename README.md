@@ -211,11 +211,14 @@ Private back office at `/admin`, in French, with the look of the site. Nothing l
 | Page | What it does |
 | --- | --- |
 | Accueil | What needs you now, money received per month, delivery planning on a six-week timeline |
+| Everywhere | Search in everything (`Ctrl K`), live notifications, create from any page, undo after a payment or a change of stage |
 | Demandes | Requests from the site form or added by hand: steps, note, answer on WhatsApp or by e-mail, one press to make a project |
-| Projets | Board with four steps (drag or press), payments of each project created 50 / 50 or monthly |
+| Devis | Quotes in the 4 languages, sent as a private link: the client reads it on a phone, accepts in one press or prints it |
+| Projets | Board with four stages (drag or press), a checklist of the work, payments created 50 / 50 or monthly, ready messages in the language of the client |
 | Clients | Contact, projects, paid and owed |
 | Paiements | To receive, late, received, WhatsApp reminder, Excel file |
-| Réglages | Name, e-mail, password, signed-in devices, Excel files |
+| Chiffres | From request to project, income per service, best clients, languages, over 30 days, 90 days or 12 months |
+| Réglages | Name, e-mail, password, goal of the month, signed-in devices, Excel files |
 
 | Accueil (sample data) | Projets (sample data) |
 | :---: | :---: |
@@ -236,7 +239,7 @@ npm run dev           # http://localhost:3000/admin
 
 **Where the data is.** On your computer: `data/bo.db`, never sent to GitHub. Copy that file to keep a backup. Online: a [Turso](https://vercel.com/marketplace/tursocloud/database) database, because Vercel erases its disk. In the Vercel project open **Storage**, add **Turso** and redeploy: it fills in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Copy both to `.env.local`, then run `npm run admin:create` once to make the account online.
 
-**Security.** Passwords are hashed with scrypt, sessions last 30 days and can be closed from the settings, five wrong passwords block an address for 15 minutes, and every query and action checks the session by itself. The public form is limited to 6 requests per 10 minutes and address.
+**Security.** Passwords are hashed with scrypt, sessions last 30 days and can be closed from the settings, five wrong passwords block an address for 15 minutes, and every query and action checks the session by itself. The public form is limited to 6 requests per 10 minutes and address. The link of a quote holds 128 random bits, opens only once the quote is sent, and is hidden from search engines and other sites.
 
 The site form keeps a name, a contact and a message, and says so under the button in the 4 languages. Delete a request from its page when someone asks.
 
@@ -249,6 +252,7 @@ bo-studio-site/
 ├── app/
 │   ├── admin/               # Private back office: login/, (panel)/ pages, export/ (Excel files)
 │   ├── api/leads/           # Receives the requests of the site form
+│   ├── devis/[token]/       # Quote read and accepted by the client, in 4 languages
 │   ├── (root)/              # Accept-Language locale detection & redirect
 │   ├── [locale]/
 │   │   ├── layout.tsx       # Fonts, JSON-LD, hreflang alternates, Providers

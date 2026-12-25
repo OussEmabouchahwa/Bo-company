@@ -1,4 +1,4 @@
-import { schedule } from "../lib/admin/agenda.ts";
+import { STEPS, schedule } from "../lib/admin/agenda.ts";
 import { write } from "../lib/admin/db.ts";
 import { addDays, nextMonth, today } from "../lib/admin/format.ts";
 
@@ -50,13 +50,21 @@ const LEADS: [string, string, string, number, string, string, number | null, str
   ["Karim", "+216 00 000 002", "ai:assistant", 640, "fr", "won", 2, "Un assistant pour prendre les rendez-vous du cabinet."],
 ];
 
+/** name, contact, language, title, offer, lines, payments, days, note, hours since sent, opened, accepted (hours ago), request */
+const QUOTES: [string, string, string, string, string, [string, number][], string, number, string, number, number | null, number | null, number | null][] = [
+  ["Hugo", "hugo@example.com", "fr", "Montage YouTube, deux vidéos", "video:youtube", [["Montage de 2 vidéos, jusqu'à 15 min", 80]], "half", 10, "", 205, null, null, 6],
+  ["Inès", "@ines.exemple", "fr", "Affiches du festival", "creative:", [["3 affiches au format A3", 90], ["Versions story", 30]], "half", 6, "Les textes sont à m'envoyer avant le début.", 60, 48, null, 5],
+  ["Leïla", "+216 00 000 012", "fr", "8 reels par mois pour le restaurant (exemple)", "video:pack8", [["Pack 8 reels par mois", 95]], "month", 7, "", 26, 20, 2, null],
+  ["Nour", "+216 00 000 004", "fr", "Reel d'ouverture", "video:reel", [["1 reel, jusqu'à 60 s", 15]], "end", 3, "", 90, 80, 70, 8],
+];
+
 /** Same starting prices as lib/pricing.ts */
 const PRICE: Record<string, number> = { "video:pack8": 95, "video:youtube": 40, "video:reel": 15, "ai:assistant": 180, "web:landing": 150, "web:app": 360, "web:store": 480 };
 
 export async function fillDemo() {
   const now = Date.now();
   const day = today();
-  const steps: Parameters<typeof write> = ["payments", "leads", "projects", "clients", "sessions", "hits", "admins"].map((table) => `DELETE FROM ${table}`);
+  const steps: Parameters<typeof write> = ["payments", "steps", "quotes", "leads", "projects", "clients", "sessions", "hits", "seen", "settings", "admins"].map((table) => `DELETE FROM ${table}`);
   CLIENTS.forEach(([name, company, email, phone], i) => steps.push({ sql: "INSERT INTO clients VALUES (?, ?, ?, ?, ?, '', ?)", args: [i + 1, name, company, email, phone, now - 200 * 864e5] }));
   PROJECTS.forEach(([client, title, offer, status, price, start, due, plan, paid], i) => {
     const from = addDays(day, start);
@@ -68,10 +76,25 @@ export async function fillDemo() {
     while (plan === "month" && nextMonth(payments.at(-1)!.due_on) <= day) payments.push({ ...payments[0], due_on: nextMonth(payments.at(-1)!.due_on) });
     payments.forEach((p, n) => steps.push({ sql: "INSERT INTO payments (project_id, label, amount, due_on, paid_on) VALUES (?, ?, ?, ?, ?)", args: [i + 1, p.label, p.amount, p.due_on, n < paid ? p.due_on : null] }));
   });
+  PROJECTS.forEach(([, , offer, status], i) => {
+    const labels = STEPS[offer.split(":")[0] as keyof typeof STEPS];
+    const done = { todo: 0, doing: Math.ceil(labels.length / 2), review: labels.length - 2, done: labels.length }[status] ?? 0;
+    labels.forEach((label, n) => steps.push({ sql: "INSERT INTO steps (project_id, label, done_at) VALUES (?, ?, ?)", args: [i + 1, label, n < done ? now : null] }));
+  });
   for (const [name, contact, offer, hours, locale, status, client, brief] of LEADS) {
     const [service, id] = offer.split(":");
     const at = now - hours * 36e5;
     steps.push({ sql: "INSERT INTO leads (name, contact, service, package, price, brief, locale, source, status, note, client_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'site', ?, '', ?, ?, ?)", args: [name, contact, service, id, offer in PRICE ? PRICE[offer] * 100 : null, brief, locale, status, client, at, at] });
   }
+  QUOTES.forEach(([name, contact, locale, title, offer, lines, plan, days, note, sent, opened, accepted, lead], i) => {
+    const [service, id] = offer.split(":");
+    const ago = (hours: number | null) => (hours === null ? null : now - hours * 36e5);
+    // the token says "exemple": these links are not secret
+    steps.push({
+      sql: "INSERT INTO quotes (name, contact, locale, title, service, package, items, plan, days, valid_on, note, token, lead_id, project_id, created_at, sent_at, seen_at, accepted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      args: [name, contact, locale, title, service, id, JSON.stringify(lines.map(([label, euros]) => ({ label, amount: euros * 100 }))), plan, days, addDays(day, 9), note, `exemple-de-devis-no-${i + 1}0`, lead, lead === 8 ? 6 : null, ago(sent + 1), ago(sent), ago(opened), ago(accepted)],
+    });
+  });
+  steps.push({ sql: "INSERT INTO settings (key, value) VALUES ('goal', '50000')" });
   await write(...steps);
 }

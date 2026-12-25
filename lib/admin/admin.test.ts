@@ -84,14 +84,15 @@ test("what to do first: late things on top, quiet things left out", () => {
         { id: 3, title: "Mois", client: "A", due_on: null, monthly: 1, last_due: "2026-11-20" },
         { id: 4, title: "Mois à jour", client: "A", due_on: null, monthly: 1, last_due: "2026-12-20" },
       ],
-      payments: [{ project_id: 9, label: "Acompte", title: "P", client: "A", due_on: "2026-12-14", paid_on: null, status: "doing", delivery: "2027-01-01" }],
+      accepted: [{ id: 5, name: "Salma", title: "Boutique", accepted_at: now }],
+      payments: [{ id: 1, project_id: 9, label: "Acompte", title: "P", client: "A", due_on: "2026-12-14", paid_on: null, status: "doing", delivery: "2027-01-01" }],
     },
     now,
     "2026-12-24",
   );
   assert.deepEqual(
     list.map((t) => `${t.kind}${t.id}`),
-    ["payment9", "lead2", "lead1", "quote4", "monthly3", "delivery2"],
+    ["accepted5", "payment9", "lead2", "lead1", "quote4", "monthly3", "delivery2"],
   );
 });
 

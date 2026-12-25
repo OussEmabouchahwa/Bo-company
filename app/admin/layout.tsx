@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: "#08090B", colorScheme: "dark", 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="text-[15px]">{children}</body>
+      <body className="bg-transparent text-[15px]">{children}</body>
     </html>
   );
 }

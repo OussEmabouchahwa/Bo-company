@@ -1,23 +1,16 @@
 import Link from "next/link";
 import Income from "@/components/admin/Income";
-import NewProject from "@/components/admin/NewProject";
 import Planning from "@/components/admin/Planning";
-import { LeadChip, NewLead } from "@/components/admin/leads";
-import { Icon, PANEL, PageHead, QUIET, type IconName } from "@/components/admin/ui";
-import { count, tasks } from "@/lib/admin/agenda";
-import { getClients, getOverview } from "@/lib/admin/data";
+import { LeadChip } from "@/components/admin/leads";
+import { TASK } from "@/components/admin/links";
+import { CELL, Icon, PANEL, PageHead, QUIET } from "@/components/admin/ui";
+import { count } from "@/lib/admin/agenda";
+import { getOverview } from "@/lib/admin/data";
 import { addDays, ago, euro, longDay, monthName } from "@/lib/admin/format";
 import { SERVICE, offerName } from "@/lib/admin/offers";
 import { requireAdmin } from "@/lib/admin/session";
 import { cx } from "@/lib/utils";
 
-const TASK: Record<ReturnType<typeof tasks>[number]["kind"], { icon: IconName; path: string }> = {
-  lead: { icon: "inbox", path: "demandes" },
-  quote: { icon: "chat", path: "demandes" },
-  delivery: { icon: "board", path: "projets" },
-  payment: { icon: "money", path: "projets" },
-  monthly: { icon: "money", path: "projets" },
-};
 const TASKS_SHOWN = 6;
 const LEGEND = [
   ["À démarrer", "ring-1 ring-inset ring-ink/45"],
@@ -27,9 +20,8 @@ const LEGEND = [
 ];
 
 export default async function HomePage() {
-  const [admin, o, clients] = await Promise.all([requireAdmin(), getOverview(), getClients()]);
-  const todo = tasks({ leads: o.waiting, projects: o.active, payments: o.unpaid }, Date.now(), o.day);
-  const fresh = o.waiting.filter((l) => l.status === "new");
+  const [admin, o] = await Promise.all([requireAdmin(), getOverview()]);
+  const { todo, fresh } = o;
   const late = o.unpaid.filter((p) => p.late);
   const week = o.active.filter((p) => p.due_on && p.due_on >= o.day && p.due_on <= addDays(o.day, 7));
   const monthly = o.active.filter((p) => p.monthly);
@@ -38,6 +30,8 @@ export default async function HomePage() {
   const months = o.income.map((m) => ({ ...m, name: monthName(m.month), short: monthName(m.month, "short"), amount: euro(m.total) }));
   const before = months[months.length - 2];
   const asked = o.asked.reduce((n, a) => n + a.n, 0);
+  const urgent = todo.filter((t) => t.late || t.kind === "accepted").length;
+  const summary = !todo.length ? "Tout est à jour, rien ne vous attend." : urgent ? `${count(todo.length, "chose")} à traiter, dont ${urgent} sans attendre.` : `${count(todo.length, "chose")} à traiter, rien d'urgent.`;
 
   const stats = [
     { href: "/admin/demandes?statut=new", label: "Nouvelles demandes", value: String(fresh.length), note: fresh.length ? `La plus ancienne : ${ago(Math.min(...fresh.map((l) => l.created_at)))}` : "Tout a eu une réponse" },
@@ -47,8 +41,8 @@ export default async function HomePage() {
   ];
 
   const task = (t: (typeof todo)[number]) => (
-    <li key={`${t.kind}${t.id}${t.what}`} className="group relative flex items-center gap-3.5 border-b border-ink/10 py-3 last:border-0">
-      <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", t.late ? "bg-ink text-bg" : "bg-ink/10")}>
+    <li key={t.key} className="group relative flex items-center gap-3.5 border-b border-ink/10 py-3 last:border-0">
+      <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", t.kind === "accepted" ? "bg-lime text-bg" : t.late ? "bg-ink text-bg" : "bg-ink/10")}>
         <Icon name={t.late ? "alert" : TASK[t.kind].icon} />
       </span>
       <p className="min-w-0 flex-1">
@@ -63,14 +57,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <PageHead title={`Bonjour ${admin.name}`} sub={longDay(o.day)}>
-        <NewLead look="btn btn-ghost btn-sm" />
-        <NewProject clients={clients} />
-      </PageHead>
+      <PageHead title={`Bonjour ${admin.name}`} sub={`${longDay(o.day)[0].toUpperCase()}${longDay(o.day).slice(1)}. ${summary}`} />
 
-      <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-ink/10 ring-1 ring-ink/10 [gap:1px] xl:grid-cols-4">
+      <dl className="glass grid grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="relative flex flex-col bg-panel p-4 transition-colors hover:bg-panel2 md:p-6">
+          <div key={s.label} className={CELL}>
             <dt className="text-sm text-ink/75">
               <Link href={s.href} className="after:absolute after:inset-0">
                 {s.label}

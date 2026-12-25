@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ClientForm from "@/components/admin/ClientForm";
-import { Sheet } from "@/components/admin/forms";
+import { OpenSheet } from "@/components/admin/forms";
 import { Empty, PANEL, PageHead, SearchBox } from "@/components/admin/ui";
 import { count } from "@/lib/admin/agenda";
 import { getClients } from "@/lib/admin/data";
@@ -18,9 +17,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title="Clients" sub={search ? undefined : count(clients.length, "client")}>
-        <Sheet label="Nouveau client" title="Nouveau client" icon="plus">
-          <ClientForm />
-        </Sheet>
+        <OpenSheet sheet="new-client">Nouveau client</OpenSheet>
       </PageHead>
       {(clients.length > 0 || search) && (
         <div className="mb-5">

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { ActionButton, Form } from "@/components/admin/forms";
-import { Chip, Field, PANEL, PageHead, QUIET } from "@/components/admin/ui";
-import { changePassword, closeOtherSessions, saveAccount } from "@/lib/admin/actions";
-import { getDevices } from "@/lib/admin/data";
+import { Chip, Field, Money, PANEL, PageHead, QUIET } from "@/components/admin/ui";
+import { changePassword, closeOtherSessions, saveAccount, saveGoal } from "@/lib/admin/actions";
+import { getDevices, getSetting } from "@/lib/admin/data";
 import { ago } from "@/lib/admin/format";
 import { MIN_PASSWORD } from "@/lib/admin/password";
 import { requireAdmin } from "@/lib/admin/session";
@@ -16,7 +16,7 @@ const FILES = [
 ];
 
 export default async function SettingsPage() {
-  const [admin, devices] = await Promise.all([requireAdmin(), getDevices()]);
+  const [admin, devices, goal] = await Promise.all([requireAdmin(), getDevices(), getSetting("goal")]);
   return (
     <>
       <PageHead title="Réglages" />
@@ -35,6 +35,13 @@ export default async function SettingsPage() {
             <Field label="Mot de passe actuel" name="current" type="password" required autoComplete="current-password" />
             <Field label="Nouveau mot de passe" name="next" type="password" required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" hint={`${MIN_PASSWORD} caractères au minimum. Une phrase courte est facile à retenir.`} />
             <Field label="Nouveau mot de passe, encore une fois" name="again" type="password" required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" />
+          </Form>
+        </section>
+        <section className={PANEL}>
+          <h2 className="font-semibold">Objectif du mois</h2>
+          <p className="mb-5 mt-2 text-ink/70">Ce que vous voulez encaisser chaque mois. Le menu montre où vous en êtes. Vide ou 0 : pas d'objectif.</p>
+          <Form action={saveGoal} submit="Enregistrer l'objectif">
+            <Money label="Montant en euros" name="goal" placeholder="500" defaultValue={goal ? goal / 100 : ""} />
           </Form>
         </section>
         <section className={PANEL}>

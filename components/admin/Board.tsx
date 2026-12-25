@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useOptimistic, useState } from "react";
+import { ViewTransition, startTransition, useOptimistic, useState } from "react";
 import { moveProject } from "@/lib/admin/actions";
 import { cx } from "@/lib/utils";
+import { sayWithUndo } from "./forms";
 import { Chip, Icon, QUIET } from "./ui";
 
-export type Card = { id: number; status: string; title: string; client: string; service: string; price: string; due: { text: string; late: boolean } | null; paid: number };
+export type Card = { id: number; status: string; title: string; client: string; service: string; price: string; due: { text: string; late: boolean } | null; /** percent */ paid: number | null; work: { done: number; all: number } | null };
 type Column = { status: string; name: string; /** what the button says to bring a card to the next column */ next?: string; empty: string };
 
 const DONE_SHOWN = 6;
@@ -22,30 +23,41 @@ export default function Board({ columns, cards }: { columns: Column[]; cards: Ca
       const fd = new FormData();
       fd.set("id", String(id));
       fd.set("status", status);
-      await moveProject(null, fd);
+      const from = cards.find((c) => c.id === id)!.status;
+      const answer = await moveProject(null, fd);
+      if (answer?.ok) sayWithUndo(answer.ok, { action: moveProject, values: { id, status: from } });
     });
 
   const card = (c: Card, next?: { status: string; label: string }) => (
-    <li key={c.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", String(c.id))} className="relative rounded-2xl bg-panel2 p-4 ring-1 ring-ink/10 transition-shadow hover:ring-ink/30 lg:cursor-grab">
-      <Link href={`/admin/projets/${c.id}`} draggable={false} className="block font-semibold leading-snug after:absolute after:inset-0">
-        {c.title}
-      </Link>
-      <p className="mt-1 text-sm text-ink/65">
-        <span dir="auto">{c.client}</span> · {c.service}
-      </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold tabular-nums">{c.price}</span>
-        {c.due && <Chip tone={c.due.late ? "alert" : "plain"}>{c.due.text}</Chip>}
-      </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink/12" role="img" aria-label={`Payé à ${c.paid} %`}>
-        <div className="h-full rounded-full bg-ink/70" style={{ width: `${c.paid}%` }} />
-      </div>
-      {next && (
-        <button type="button" onClick={() => move(c.id, next.status)} className={cx(QUIET, "relative mt-4 w-full")}>
-          {next.label} <Icon name="next" className="size-4" />
-        </button>
-      )}
-    </li>
+    <ViewTransition key={c.id} name={`projet-${c.id}`} share="morph" default="none">
+      <li draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", String(c.id))} className="relative rounded-[20px] bg-ink/[0.07] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ring-1 ring-inset ring-ink/10 transition-[box-shadow,background-color] duration-200 hover:bg-ink/[0.1] lg:cursor-grab">
+        <Link href={`/admin/projets/${c.id}`} draggable={false} className="block font-semibold leading-snug after:absolute after:inset-0">
+          {c.title}
+        </Link>
+        <p className="mt-1 text-sm text-ink/65">
+          <span dir="auto">{c.client}</span> · {c.service}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold tabular-nums">
+            {c.price}
+            {c.paid !== null && <span className="ms-2 text-sm font-normal text-ink/65">{c.paid === 100 ? "payé" : `payé à ${c.paid} %`}</span>}
+          </span>
+          {c.due && <Chip tone={c.due.late ? "alert" : "plain"}>{c.due.text}</Chip>}
+        </div>
+        {c.work && (
+          <div className="mt-3.5 flex gap-[3px]" role="img" aria-label={`${c.work.done} étapes faites sur ${c.work.all}`}>
+            {Array.from({ length: c.work.all }, (_, i) => (
+              <span key={i} className={cx("h-1.5 flex-1 rounded-full", i < c.work!.done ? "bg-lime" : "bg-ink/15")} />
+            ))}
+          </div>
+        )}
+        {next && (
+          <button type="button" onClick={() => move(c.id, next.status)} className={cx(QUIET, "relative mt-4 w-full")}>
+            {next.label} <Icon name="next" className="size-4" />
+          </button>
+        )}
+      </li>
+    </ViewTransition>
   );
 
   return (
@@ -69,7 +81,7 @@ export default function Board({ columns, cards }: { columns: Column[]; cards: Ca
               const id = Number(e.dataTransfer.getData("text/plain"));
               if (shown.some((c) => c.id === id && c.status !== col.status)) move(id, col.status);
             }}
-            className={cx("w-[82vw] max-w-[340px] shrink-0 snap-start rounded-3xl bg-panel p-3 ring-1 transition-shadow lg:w-auto lg:max-w-none", target === col.status ? "ring-2 ring-lime" : "ring-ink/10")}
+            className={cx("glass w-[82vw] max-w-[340px] shrink-0 snap-start p-3 lg:w-auto lg:max-w-none", target === col.status && "outline-2 outline-lime")}
           >
             <h2 className="flex items-baseline justify-between px-2 pb-3 pt-2 font-semibold">
               {col.name} <span className="tabular-nums text-ink/60">{list.length}</span>
