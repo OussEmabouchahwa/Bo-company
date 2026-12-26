@@ -4,7 +4,7 @@ Next.js 16 App Router, TypeScript strict, Tailwind v4 (`@theme` dans `app/global
 
 ## Design system
 - Couleurs (tokens Tailwind) : `bg #08090B`, `ink #F5F4F0`, `lime #C5FF3D`, `mute #858585`. Une seule couleur d'accent : le lime, réservé aux actions et à 1–2 accents par écran.
-- Polices : Unbounded (titres, `.display`), Inter Tight (texte), Cairo (arabe). Auto-hébergées via fontsource.
+- Polices : Unbounded (titres, `.display`), Inter Tight (texte), Cairo (arabe). Auto-hébergées : les deux premières dans `lib/fonts.ts` (chargées en priorité, avec une police de remplacement de même largeur dans `globals.css`), Cairo via fontsource.
 - Titres énormes, majuscules, interlignage serré. Hero : taille via `--hero-size` par langue/mobile dans `globals.css` — vérifier FR/ES/AR après tout changement de texte.
 - Boutons : `.btn .btn-lime` / `.btn-ghost`. Labels : `.label`. Conteneur : `.wrap`.
 - Les reset CSS vont dans `@layer base` (sinon ils écrasent les utilitaires Tailwind).
@@ -12,8 +12,9 @@ Next.js 16 App Router, TypeScript strict, Tailwind v4 (`@theme` dans `app/global
 ## Motion
 - Révélations : attribut `data-reveal` / `data-split` (IntersectionObserver dans `Providers`). Transform + opacity uniquement.
 - Scroll lisse : Lenis, branché sur le ticker GSAP. Transition de page : `TLink` (jamais `<a>`/`Link` direct pour la navigation interne).
+- Images et vidéos sous la ligne de flottaison : rien ne se charge avant d'approcher de l'écran, `poster` compris (`AutoVideo`).
 - Toujours respecter `prefers-reduced-motion` (déjà géré : 3D figée, vidéos sans autoplay).
-- 3D : `HeroCanvas` (chargement différé, fallback CSS, allégé et atténué sur mobile). Pas de HDR externe (environnement procédural).
+- 3D : `HeroCanvas` (chargement différé, fallback CSS). Sur téléphone, une image du même objet (`public/img/hero-still.webp`) : la scène y bloquait la page 2 secondes. Pas de HDR externe (environnement procédural).
 
 ## i18n
 - Routes `/[locale]`, dictionnaires typés depuis `content/en.ts`. Toute nouvelle clé = l'ajouter dans les 4 langues.

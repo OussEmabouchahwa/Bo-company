@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import "@fontsource-variable/unbounded";
-import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/cairo";
 import "../globals.css";
 import Providers from "@/components/Providers";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
+import { FONTS } from "@/lib/fonts";
 import { LOCALES, SITE, dirOf, isLocale, type Locale } from "@/lib/site";
 import { getDict } from "@/content";
 
@@ -50,7 +49,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     sameAs: [SITE.linkedin, SITE.github],
   };
   return (
-    <html lang={locale} dir={dirOf(locale)} data-locale={locale} suppressHydrationWarning>
+    <html className={FONTS} lang={locale} dir={dirOf(locale)} data-locale={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />

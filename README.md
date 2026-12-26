@@ -48,7 +48,7 @@
 
 - **52 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 4 sample client dashboards, 40 case study pages (`10 projects × 4 locales`), dynamic `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
 - **Full RTL Support (`/ar`)** — Automatic `dir="rtl"`, dedicated `Cairo Variable` typography, logical CSS spacing (`ms-`, `me-`, `ps-`, `text-start`), RTL marquee keyframes, and word-level headline splitting so Arabic script ligatures never break.
-- **Procedural 3D Hero (`HeroCanvas` / `HeroScene`)** — Idle-loaded React Three Fiber torus-knot with procedural `<Environment>` `<Lightformer>` studio lighting (zero external HDR downloads), scroll/pointer reactivity, lighter geometry on mobile, and a CSS radial glow fallback when WebGL is unavailable.
+- **Procedural 3D Hero (`HeroCanvas` / `HeroScene`)** — Idle-loaded React Three Fiber torus-knot with procedural `<Environment>` `<Lightformer>` studio lighting (zero external HDR downloads), scroll/pointer reactivity, a picture of the same object on phones (27 KB instead of a 264 KB scene), and a CSS radial glow fallback when WebGL is unavailable.
 - **Quote Builder** — Selecting any service or package in `#pricing` or `#services` dispatches an interactive `bo:pick` event to `#contact`, updating the live euro estimate and generating a pre-filled WhatsApp or `mailto:` brief. The request is also kept for the admin; if that fails, the message still leaves.
 - **Admin (`/admin`)** — Private back office with login: requests, clients, projects, payments and a delivery planning. See [Admin](#admin).
 

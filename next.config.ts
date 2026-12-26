@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ["three"],
   // the admin stays out of search engines and cannot be shown inside another site
   headers: async () => [
+    // pictures and videos keep their name when they change: a week in the browser, then it asks again
+    ...["/media/:path*", "/img/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] })),
     {
       source: "/admin/:path*",
       headers: [

@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/unbounded";
-import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/cairo";
 import "../../globals.css";
 import { getDict } from "@/content";
 import { getSharedQuote } from "@/lib/admin/quotes";
+import { FONTS } from "@/lib/fonts";
 import { SITE, dirOf } from "@/lib/site";
 
 type Props = { params: Promise<{ token: string }> };
@@ -20,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#08090B", colorScheme: "dark" }
 export default async function QuoteLayout({ children, params }: Props & { children: React.ReactNode }) {
   const locale = (await getSharedQuote((await params).token))?.locale ?? "fr";
   return (
-    <html lang={locale} dir={dirOf(locale)} data-locale={locale}>
+    <html className={FONTS} lang={locale} dir={dirOf(locale)} data-locale={locale}>
       <body className="bg-transparent">
         <div className="spot" data-scene="devis" aria-hidden />
         {children}

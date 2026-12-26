@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import "@fontsource-variable/unbounded";
-import "@fontsource-variable/inter-tight";
 import "./globals.css";
 import Logo from "@/components/Logo";
-import { LOCALES, LOCALE_LABEL } from "@/lib/site";
+import { FONTS } from "@/lib/fonts";
+import { LOCALES, LOCALE_LABEL, SITE } from "@/lib/site";
+
+export const metadata: Metadata = { metadataBase: new URL(SITE.url), title: "404 · BO Studio", icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" } };
 
 export default function NotFound() {
   return (
-    <html lang="en">
+    <html className={FONTS} lang="en">
       <body>
         <main className="wrap flex min-h-screen flex-col justify-between py-10">
           <Link href="/en" className="flex w-fit items-center gap-3" aria-label="BO Studio">

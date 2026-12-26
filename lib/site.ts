@@ -4,8 +4,8 @@
  */
 export const SITE = {
   name: "BO Studio",
-  // Put the final domain here when you buy it (used for SEO, sitemap, Open Graph).
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bo-studio.example",
+  // Used for SEO, sitemap and sharing. Set NEXT_PUBLIC_SITE_URL for your own domain; on Vercel its address is found alone.
+  url: process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://bo-studio.example"),
   email: "oussema.bouchahwa@ipsas.tn",
   whatsapp: "21653106229",
   whatsappDisplay: "+216 53 106 229",
