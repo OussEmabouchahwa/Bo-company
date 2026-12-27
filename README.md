@@ -46,7 +46,7 @@
 
 ### Key Engineering Highlights
 
-- **52 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 4 sample client dashboards, 40 case study pages (`10 projects × 4 locales`), dynamic `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
+- **60 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 4 sample client dashboards, 48 case study pages (`12 projects × 4 locales`), dynamic `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
 - **Full RTL Support (`/ar`)** — Automatic `dir="rtl"`, dedicated `Cairo Variable` typography, logical CSS spacing (`ms-`, `me-`, `ps-`, `text-start`), RTL marquee keyframes, and word-level headline splitting so Arabic script ligatures never break.
 - **Procedural 3D Hero (`HeroCanvas` / `HeroScene`)** — Idle-loaded React Three Fiber torus-knot with procedural `<Environment>` `<Lightformer>` studio lighting (zero external HDR downloads), scroll/pointer reactivity, a picture of the same object on phones (27 KB instead of a 264 KB scene), and a CSS radial glow fallback when WebGL is unavailable.
 - **Quote Builder** — Selecting any service or package in `#pricing` or `#services` dispatches an interactive `bo:pick` event to `#contact`, updating the live euro estimate and generating a pre-filled WhatsApp or `mailto:` brief. The request is also kept for the admin; if that fails, the message still leaves.
@@ -123,7 +123,7 @@ flowchart LR
 ```
 
 - All 4 locale dictionaries (`content/en.ts`, `content/fr.ts`, `content/es.ts`, `content/ar.ts`) are strictly typed against `Dict = typeof en` in [`content/index.ts`](content/index.ts), ensuring build-time parity across every translated string.
-- `generateStaticParams()` pre-renders all 4 homepages, 4 sample dashboards and 40 case study pages (`CASES × LOCALES`).
+- `generateStaticParams()` pre-renders all 4 homepages, 4 sample dashboards and 48 case study pages (`CASES × LOCALES`).
 
 ---
 
@@ -177,7 +177,7 @@ sequenceDiagram
 
 ### 4. AI Agent Architectures Featured on the Site
 
-Three assistants are documented as interactive showcases and case studies:
+Three assistants and one team of agents are documented as interactive showcases and case studies:
 
 1. **Doctor's Office WhatsApp Assistant (`doctor-assistant`, Demo)**
    ```mermaid
@@ -201,6 +201,8 @@ Three assistants are documented as interactive showcases and case studies:
        Gemini -->|Untrusted input isolation| Priority[Urgent / High / Normal]
        Priority -->|Scheduled Digest & /today /search| Telegram[Telegram Bot in Tunisian Derja]
    ```
+
+4. **Céleste agents (`celeste-agents`, client project)**: customer service, content, figures and ads on one server. The site only shows screens and a video made with sample data; the code lives in its own project.
 
 ---
 
@@ -258,7 +260,7 @@ bo-studio-site/
 │   │   ├── layout.tsx       # Fonts, JSON-LD, hreflang alternates, Providers
 │   │   ├── page.tsx         # 10-section studio landing page
 │   │   ├── dashboard/       # Example client dashboard (service picker, sample data)
-│   │   └── work/[slug]/     # Dynamic SSG case study pages (10 slugs × 4 locales)
+│   │   └── work/[slug]/     # Dynamic SSG case study pages (12 slugs × 4 locales)
 │   ├── globals.css          # Tailwind v4 @theme tokens, RTL rules, animations
 │   ├── not-found.tsx        # Branded 404 page with locale switcher
 │   ├── opengraph-image.tsx  # Dynamic 1200×630 Open Graph banner
@@ -356,8 +358,8 @@ Visiting `http://localhost:3000` automatically redirects to `/en`, `/fr`, `/es`,
 Verified after the latest edits across **EN / FR / ES / AR** at **`1440×900`** and **`390×844`**:
 
 - `npm run typecheck` (`tsc --noEmit`) — passes with 0 errors.
-- `npm run build` (`next build`) — compiles cleanly and generates all 52 static/metadata routes.
-- Playwright browser checks across landing pages, all 10 case study routes, and `/404`:
+- `npm run build` (`next build`) — compiles cleanly and generates all 60 static/metadata routes.
+- Playwright browser checks across landing pages, all 12 case study routes, and `/404`:
   - `0` horizontal overflow (`scrollWidth <= innerWidth`) on desktop and mobile in LTR and RTL;
   - `0` broken images and `0` console/page errors;
   - Mobile drawer open/close (`Close` / `إغلاق` button & `Escape` key), `Pricing` → `Builder` pre-selection, hash anchor transitions, and RTL marquee direction verified.

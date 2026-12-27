@@ -117,7 +117,9 @@ export default async function CasePage({ params }: { params: Promise<{ locale: s
                 ? "grid md:grid-cols-[1.65fr_1fr]"
                 : isPairSame
                   ? cx("grid sm:grid-cols-2", isPairPortrait && "max-w-4xl")
-                  : cx("columns-2 [&>li]:mb-4 [&>li]:break-inside-avoid", meta.gallery.length === 6 ? "md:columns-3" : "md:columns-4"),
+                  : meta.gallery.every((g) => g.type === "video")
+                    ? "grid grid-cols-2 md:grid-cols-3"
+                    : cx("columns-2 [&>li]:mb-4 [&>li]:break-inside-avoid", meta.gallery.length === 6 ? "md:columns-3" : "md:columns-4"),
             )}
           >
             {meta.gallery.map((g, i) => (

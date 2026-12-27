@@ -20,7 +20,7 @@ export default function Agents({ locale, t }: { locale: Locale; t: Dict["agents"
           </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2">
           {t.cards.map((c, i) => {
             const meta = CASES.find((x) => x.slug === c.id)!;
             const live = DEMO_LINKS[c.id];

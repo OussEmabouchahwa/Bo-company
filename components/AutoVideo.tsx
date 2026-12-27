@@ -70,7 +70,7 @@ export default function AutoVideo({ src, poster, className, sound = false, sound
             v.play().catch(() => {});
           }}
           aria-pressed={on}
-          className="label absolute bottom-3 start-3 z-10 rounded-full bg-bg/70 px-3 min-h-11 text-ink backdrop-blur"
+          className="label absolute bottom-3 start-3 end-3 z-10 w-fit rounded-full bg-bg/70 px-3 min-h-11 text-ink backdrop-blur"
         >
           {on ? soundOn : soundOff}
         </button>
