@@ -7,7 +7,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
 import { FONTS } from "@/lib/fonts";
-import { LOCALES, SITE, dirOf, isLocale, type Locale } from "@/lib/site";
+import { ICONS, LOCALES, SHARE, SITE, dirOf, isLocale, type Locale } from "@/lib/site";
 import { getDict } from "@/content";
 
 export const dynamicParams = false;
@@ -26,9 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: d.meta.title, template: `%s · ${SITE.name}` },
     description: d.meta.description,
     alternates: { canonical: `/${locale}`, languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
-    openGraph: { title: d.meta.title, description: d.meta.description, siteName: SITE.name, type: "website", locale },
+    openGraph: { title: d.meta.title, description: d.meta.description, siteName: SITE.name, type: "website", locale, images: [SHARE] },
     twitter: { card: "summary_large_image", title: d.meta.title, description: d.meta.description },
-    icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
+    icons: ICONS,
   };
 }
 

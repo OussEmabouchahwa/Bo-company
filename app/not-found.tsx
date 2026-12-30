@@ -3,9 +3,9 @@ import Link from "next/link";
 import "./globals.css";
 import Logo from "@/components/Logo";
 import { FONTS } from "@/lib/fonts";
-import { LOCALES, LOCALE_LABEL, SITE } from "@/lib/site";
+import { ICONS, LOCALES, LOCALE_LABEL, SITE } from "@/lib/site";
 
-export const metadata: Metadata = { metadataBase: new URL(SITE.url), title: "404 · BO Studio", icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" } };
+export const metadata: Metadata = { metadataBase: new URL(SITE.url), title: "404 · BO Studio", icons: ICONS };
 
 export default function NotFound() {
   return (

@@ -16,13 +16,21 @@ export const SITE = {
   instagram: "" as string,
 };
 
+/** True for the copy on GitHub Pages, which has no server: no admin, no /api/leads. */
+export const STATIC = !!process.env.NEXT_PUBLIC_STATIC;
+/** Folder of that copy ("/Bo-company"), empty elsewhere. Goes before a path to `public/` that next/image or the share texts do not write. */
+export const BASE = STATIC ? new URL(SITE.url).pathname.replace(/\/$/, "") : "";
+export const ICONS = { icon: `${BASE}/favicon.svg`, apple: `${BASE}/apple-touch-icon.png` };
+/** Picture of the links shared on WhatsApp and the like. */
+export const SHARE = { url: "/img/share.png", width: 1200, height: 630, alt: "BO Studio — Video, AI systems and websites" };
+
 /**
  * Live demo links for the AI agents.
  * Leave "" until a demo is online: the button then opens WhatsApp ("I'd like to see the demo").
  */
 export const DEMO_LINKS: Record<string, string> = {
-  "doctor-assistant": "/demo/cabinet.html",
-  "bakery-assistant": "/demo/pasteleria.html",
+  "doctor-assistant": `${BASE}/demo/cabinet.html`,
+  "bakery-assistant": `${BASE}/demo/pasteleria.html`,
   "gmail-assistant": "",
 };
 

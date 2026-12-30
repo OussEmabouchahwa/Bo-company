@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Split from "./Split";
 import { PRICING, formatEuro } from "@/lib/pricing";
-import { SITE, waLink, type Locale } from "@/lib/site";
+import { SITE, STATIC, waLink, type Locale } from "@/lib/site";
 import type { Dict } from "@/content";
 import { cx, type PickDetail } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ export default function Builder({ locale, t, pricing }: { locale: Locale; t: Dic
   const kept = useRef("");
   const keep = () => {
     const body = JSON.stringify({ service, package: row?.id ?? "", name, contact, brief, locale, website });
-    if (body === kept.current || !(name.trim() || contact.trim() || brief.trim())) return;
+    if (STATIC || body === kept.current || !(name.trim() || contact.trim() || brief.trim())) return;
     kept.current = body;
     fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true })
       .then((r) => r.ok || Promise.reject())

@@ -46,7 +46,7 @@
 
 ### Key Engineering Highlights
 
-- **60 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 4 sample client dashboards, 48 case study pages (`12 projects × 4 locales`), dynamic `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
+- **59 Pre-rendered Routes at Build Time** — 4 localized landing pages (`/en`, `/fr`, `/es`, `/ar`), 4 sample client dashboards, 48 case study pages (`12 projects × 4 locales`), `/robots.txt`, `/sitemap.xml`, branded 404, plus an `Accept-Language` root redirect (`/`).
 - **Full RTL Support (`/ar`)** — Automatic `dir="rtl"`, dedicated `Cairo Variable` typography, logical CSS spacing (`ms-`, `me-`, `ps-`, `text-start`), RTL marquee keyframes, and word-level headline splitting so Arabic script ligatures never break.
 - **Procedural 3D Hero (`HeroCanvas` / `HeroScene`)** — Idle-loaded React Three Fiber torus-knot with procedural `<Environment>` `<Lightformer>` studio lighting (zero external HDR downloads), scroll/pointer reactivity, a picture of the same object on phones (27 KB instead of a 264 KB scene), and a CSS radial glow fallback when WebGL is unavailable.
 - **Quote Builder** — Selecting any service or package in `#pricing` or `#services` dispatches an interactive `bo:pick` event to `#contact`, updating the live euro estimate and generating a pre-filled WhatsApp or `mailto:` brief. The request is also kept for the admin; if that fails, the message still leaves.
@@ -263,7 +263,6 @@ bo-studio-site/
 │   │   └── work/[slug]/     # Dynamic SSG case study pages (12 slugs × 4 locales)
 │   ├── globals.css          # Tailwind v4 @theme tokens, RTL rules, animations
 │   ├── not-found.tsx        # Branded 404 page with locale switcher
-│   ├── opengraph-image.tsx  # Dynamic 1200×630 Open Graph banner
 │   ├── robots.ts            # Robots metadata route
 │   └── sitemap.ts           # Multilingual sitemap generator
 ├── components/
@@ -358,7 +357,7 @@ Visiting `http://localhost:3000` automatically redirects to `/en`, `/fr`, `/es`,
 Verified after the latest edits across **EN / FR / ES / AR** at **`1440×900`** and **`390×844`**:
 
 - `npm run typecheck` (`tsc --noEmit`) — passes with 0 errors.
-- `npm run build` (`next build`) — compiles cleanly and generates all 60 static/metadata routes.
+- `npm run build` (`next build`) — compiles cleanly and generates all 59 static/metadata routes.
 - Playwright browser checks across landing pages, all 12 case study routes, and `/404`:
   - `0` horizontal overflow (`scrollWidth <= innerWidth`) on desktop and mobile in LTR and RTL;
   - `0` broken images and `0` console/page errors;
@@ -367,6 +366,10 @@ Verified after the latest edits across **EN / FR / ES / AR** at **`1440×900`** 
 ---
 
 ## Deployment (Vercel) & Pre-Launch Checklist
+
+**Online now, the public site only:** <https://oussemabouchahwa.github.io/Bo-company/>. Every push on `main` runs [`pages.yml`](.github/workflows/pages.yml), which builds the site as plain files and puts them on the `gh-pages` branch. GitHub Pages has no server, so `/admin`, `/devis` and `/api/leads` are not there: requests leave by WhatsApp or e-mail and are not kept.
+
+For the whole site, admin included:
 
 1. Push the repository to GitHub (`OussEmabouchahwa/Bo-company`) and import it on **Vercel** (Next.js is auto-detected; no mandatory env vars are required to build).
 2. Set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` in Vercel Project Settings for accurate `sitemap.xml`, `robots.txt`, canonical links, and Open Graph metadata.

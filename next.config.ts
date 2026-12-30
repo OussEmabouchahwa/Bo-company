@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// GitHub Pages only sends files, from a folder named after the repository: .github/workflows/pages.yml
+const pages: NextConfig = process.env.NEXT_PUBLIC_STATIC
+  ? { output: "export", basePath: new URL(process.env.NEXT_PUBLIC_SITE_URL!).pathname.replace(/\/$/, ""), images: { loader: "custom", loaderFile: "./lib/pages-image.ts", deviceSizes: [640, 1080, 1600], imageSizes: [256] }, headers: undefined }
+  : {};
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false, // it covers the account name in the admin
@@ -28,6 +33,7 @@ const nextConfig: NextConfig = {
       ],
     },
   ],
+  ...pages,
 };
 
 export default nextConfig;

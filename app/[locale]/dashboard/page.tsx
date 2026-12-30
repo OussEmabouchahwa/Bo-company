@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Dashboard from "@/components/Dashboard";
 import Split from "@/components/Split";
 import { getDict } from "@/content";
-import { LOCALES, isLocale } from "@/lib/site";
+import { LOCALES, SHARE, isLocale } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: { canonical: `/${locale}/dashboard`, languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}/dashboard`])) },
-    openGraph: { title: t.metaTitle, description: t.metaDesc },
+    openGraph: { title: t.metaTitle, description: t.metaDesc, images: [SHARE] },
   };
 }
 

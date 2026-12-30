@@ -1,10 +1,24 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/site";
+import { BASE, DEFAULT_LOCALE, LOCALES, LOCALE_LABEL, STATIC, type Locale } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+// GitHub Pages has no server to read the languages of the visitor: the page picks one before it shows anything
+const PICK = `location.replace("${BASE}/"+(navigator.languages.map(l=>l.slice(0,2).toLowerCase()).find(l=>${JSON.stringify(LOCALES)}.includes(l))||"${DEFAULT_LOCALE}")+location.hash)`;
 
 export default async function Root() {
+  if (STATIC)
+    return (
+      <>
+        <script dangerouslySetInnerHTML={{ __html: PICK }} />
+        <noscript>
+          {LOCALES.map((l) => (
+            <a key={l} href={`${BASE}/${l}`} style={{ color: "#F5F4F0", marginInlineEnd: 20 }}>
+              {LOCALE_LABEL[l]}
+            </a>
+          ))}
+        </noscript>
+      </>
+    );
   const h = await headers();
   const accept = (h.get("accept-language") ?? "").toLowerCase();
   const picked =

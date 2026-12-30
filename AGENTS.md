@@ -32,6 +32,11 @@ Next.js 16 App Router, TypeScript strict, Tailwind v4 (`@theme` dans `app/global
 - Un retard s'affiche en blanc avec une icône et le mot, pas en rouge : le lime reste la seule couleur.
 - Après un changement : `npm test`, puis `npm run demo` pour regarder. Ne jamais mettre de vraies données dans la démo.
 
+## GitHub Pages
+- `main` est publié en fichiers statiques sur https://oussemabouchahwa.github.io/Bo-company/ par `.github/workflows/pages.yml`, sans `/admin`, `/devis` ni `/api`.
+- Le site y vit dans un dossier : un chemin vers `public/` écrit à la main passe par `BASE` (`lib/site.ts`). `next/image`, `TLink` et `AutoVideo` le font déjà.
+- Ce qui demande un serveur est coupé par `STATIC`. Un nouveau dossier de `app/` qui en a besoin s'ajoute à la ligne `rm -rf` du workflow.
+
 ## Contenu
 - Ne jamais inventer de métriques, témoignages ou logos clients. Les case studies ne reprennent que des faits réels du portfolio.
 - Prix en euros dans `lib/pricing.ts`.

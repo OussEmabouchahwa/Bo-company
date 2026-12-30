@@ -1,6 +1,8 @@
 "use client";
 
+import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { BASE } from "@/lib/site";
 import { cx } from "@/lib/utils";
 
 /**
@@ -22,7 +24,7 @@ export default function AutoVideo({ src, poster, className, sound = false, sound
     const load = () => {
       if (loaded) return;
       loaded = true;
-      v.src = src;
+      v.src = BASE + src;
       v.load();
     };
     const io = new IntersectionObserver(
@@ -55,7 +57,7 @@ export default function AutoVideo({ src, poster, className, sound = false, sound
         loop
         playsInline
         preload="none"
-        poster={poster && near ? `/_next/image?url=${encodeURIComponent(poster)}&w=828&q=75` : undefined}
+        poster={poster && near ? getImageProps({ src: poster, alt: "", width: 414, height: 736 }).props.src : undefined}
         onLoadedData={() => setReady(true)}
         className={cx("h-full w-full transition-opacity duration-700", fit === "cover" ? "object-cover" : "object-contain", poster || ready ? "opacity-100" : "opacity-0")}
       />

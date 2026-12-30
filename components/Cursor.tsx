@@ -31,7 +31,8 @@ export default function Cursor({ viewLabel }: { viewLabel: string }) {
     const over = (e: Event) => {
       const t = e.target as HTMLElement;
       const v = t.closest<HTMLElement>("[data-cursor]");
-      const r = ring.current!;
+      const r = ring.current;
+      if (!r) return; // the page is being replaced, the pointer moves before the clean-up
       r.classList.remove("view", "hover");
       if (v?.dataset.cursor === "view") {
         if (label.current) label.current.textContent = v.dataset.cursorLabel || viewLabel;
