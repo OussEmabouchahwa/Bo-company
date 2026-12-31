@@ -1,0 +1,9 @@
+:HL["/Bo-company/_next/static/chunks/3lzolgly1u96w.css","style"]
+:HL["/Bo-company/_next/static/chunks/3k780eu8jgds0.css","style"]
+:HL["/Bo-company/_next/static/media/inter_tight_latin_wght_normal.p.1_fsb17gxmapx.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Bo-company/_next/static/media/unbounded_latin_wght_normal.p.1tz5lbfnvawi1.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"tartas-lucy","s":[]},"h":131168,"c":"$Q4"}]]
+2:[["children",{"s":"work","h":262208,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"locale","t":"d","k":"en","s":[]},"h":393264,"c":"$Q2"}]]
+0:{"b":"6crmMYIgTBwVVsfOwXdkr","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

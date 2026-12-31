@@ -1,0 +1,525 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Assistant Cabinet Dr Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: two phones (patient, doctor) framing the practice's day sheet; on a phone, tabs switch between them. */
+:root{
+  --paper:#f3f5f1; --card:#ffffff; --ink:#14211f; --mute:#5b6b67; --line:#dfe5e0;
+  --green:#1f8a5b; --green-ink:#ffffff; --bubble-in:#ffffff; --bubble-out:#d9f2e2; --chat:#e9ece6;
+  --amber:#b7791f; --amber-bg:#fdf3df; --red:#c2410c; --red-bg:#fde7dc; --blue:#2f5f8a; --blue-bg:#e3edf6;
+  --doc-head:#16302b; --doc-chat:#eef1ee;
+  --f-ui:"Manrope",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#101614; --card:#18201e; --ink:#e7eeea; --mute:#9aaba6; --line:#2a3633;
+  --green:#2fae76; --green-ink:#06130d; --bubble-in:#1f2a27; --bubble-out:#174a34; --chat:#0d1311;
+  --amber:#e0a84a; --amber-bg:#3a2c12; --red:#f08a5d; --red-bg:#3d1e12; --blue:#8ab8e0; --blue-bg:#162a3c;
+  --doc-head:#0b1a17; --doc-chat:#121a18; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#101614; --card:#18201e; --ink:#e7eeea; --mute:#9aaba6; --line:#2a3633;
+  --green:#2fae76; --green-ink:#06130d; --bubble-in:#1f2a27; --bubble-out:#174a34; --chat:#0d1311;
+  --amber:#e0a84a; --amber-bg:#3a2c12; --red:#f08a5d; --red-bg:#3d1e12; --blue:#8ab8e0; --blue-bg:#162a3c;
+  --doc-head:#0b1a17; --doc-chat:#121a18; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 28px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.top{max-width:1320px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--mute);max-width:62ch}
+.clock{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.now{font-family:var(--f-mono);font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 11px;font-weight:600}
+.btn:hover{border-color:var(--green)}
+.btn.primary{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.tabs{display:none;max-width:1320px;margin:0 auto 12px;gap:6px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr) minmax(0,370px);gap:16px;align-items:start}
+.pane{min-width:0}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;height:min(760px,calc(100vh - 140px));min-height:520px}
+.ph-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--green);color:var(--green-ink)}
+.ph-head.doc{background:var(--doc-head);color:#e9f2ee}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.22);flex:none}
+.ph-head b{display:block;font-size:15px}
+.ph-head small{opacity:.85}
+.ph-head .tag{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.18);white-space:nowrap}
+.chat{flex:1;overflow-y:auto;padding:14px 12px;background:var(--chat);display:flex;flex-direction:column;gap:8px}
+.doc .chat,.chat.doc{background:var(--doc-chat)}
+.msg{max-width:86%;padding:8px 10px 6px;border-radius:12px;background:var(--bubble-in);box-shadow:0 1px 0 rgba(0,0,0,.06);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.out{align-self:flex-end;background:var(--bubble-out)}
+.msg .t{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px;font-family:var(--f-mono)}
+.msg.sys{align-self:center;background:var(--amber-bg);color:var(--ink);font-size:12px;max-width:95%;text-align:center}
+.msg.urgent{border-left:4px solid var(--red);background:var(--red-bg)}
+.msg.voice .vn{display:flex;align-items:center;gap:8px;font-weight:700}
+.msg.voice .wave{flex:1;height:18px;background:repeating-linear-gradient(90deg,var(--green) 0 2px,transparent 2px 5px);opacity:.55;border-radius:3px;min-width:80px}
+.msg.voice .tr{display:block;margin-top:6px;font-size:12px;color:var(--mute);font-style:italic}
+.typing{align-self:flex-start;color:var(--mute);font-size:12px;padding:4px 8px}
+[hidden]{display:none!important}
+.chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 10px 2px;background:var(--card);border-top:1px solid var(--line);scrollbar-width:thin}
+.chip{white-space:nowrap;flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:600;text-align:left}
+.chip:hover{border-color:var(--green)}
+.compose{display:flex;gap:6px;padding:8px 10px 10px;background:var(--card)}
+.compose input{flex:1;min-width:0;border:1px solid var(--line);border-radius:99px;padding:9px 14px;background:var(--paper)}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--green);color:var(--green-ink);font-weight:800;flex:none;display:grid;place-items:center}
+.round.mic[data-on="1"]{background:var(--red);color:#fff}
+.round svg{width:18px;height:18px}
+.partial{padding:0 14px 6px;font-size:12px;color:var(--mute);background:var(--card);min-height:0}
+.lang{display:flex;gap:6px;align-items:center;padding:0 10px 8px;background:var(--card);font-size:12px;color:var(--mute)}
+.lang select{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:2px 6px}
+/* centre */
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:16px}
+.sheet h2{margin:0;font-size:16px;font-weight:800}
+.sheet h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.office{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px;font-size:13px}
+.office div span{display:block;color:var(--mute);font-size:11px}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.day{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 10px;font-weight:700;white-space:nowrap;font-size:12px}
+.day[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.day small{display:block;font-weight:600;opacity:.75;font-family:var(--f-mono)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.slot{border-radius:8px;padding:6px 8px;font-size:12px;border:1px solid var(--line);display:flex;gap:6px;align-items:baseline;min-width:0}
+.slot .h{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
+.slot .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.free{color:var(--mute);border-style:dashed}
+.slot.ex{background:var(--paper)}
+.slot.you{background:var(--bubble-out);border-color:var(--green);font-weight:700}
+.slot.blocked{background:repeating-linear-gradient(45deg,var(--paper) 0 6px,var(--card) 6px 12px);color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
+.log{display:grid;gap:6px;max-height:260px;overflow-y:auto}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12px;align-items:start}
+.ev .k{font-weight:700;font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.k.rdv{background:var(--bubble-out);color:var(--ink)} .k.rap{background:var(--blue-bg);color:var(--blue)} .k.urg{background:var(--red-bg);color:var(--red)} .k.doc{background:var(--amber-bg);color:var(--amber)} .k.sui{background:var(--paper);color:var(--mute);border:1px solid var(--line)}
+.ev time{color:var(--mute);font-family:var(--f-mono);margin-right:4px}
+.rules{margin:0;padding-left:18px;color:var(--mute);font-size:12px;display:grid;gap:3px}
+.note{font-size:12px;color:var(--mute)}
+.banner{max-width:1320px;margin:0 auto 12px;background:var(--amber-bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+@media (max-width:1060px){
+  .tabs{display:flex}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .pane{display:none}
+  .pane.on{display:block}
+  .phone{height:calc(100vh - 190px);min-height:480px}
+}
+@media (max-width:1060px),(pointer:coarse){
+  .phone{height:calc(100dvh - 120px);min-height:min(480px,100dvh - 24px)}
+  .compose input,.lang select{font-size:16px;min-height:44px}
+  .btn,.tabs button,.day,.round{min-height:44px}.round{width:44px}
+  .chip{min-height:40px;font-size:13px;padding-inline:14px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div>
+    <h1>Assistant du Cabinet Dr Demo</h1>
+    <p>Démo de BO Studio : un assistant WhatsApp qui répond aux patients, gère l'agenda, envoie les rappels et rend compte au médecin. Les patients et le cabinet de l'agenda sont des exemples.</p>
+  </div>
+  <div class="clock" aria-label="Horloge de la démo">
+    <span class="now" id="now">—</span>
+    <button class="btn" id="nextDay" title="Passer au lendemain 7h30 : rappels, suivis et briefing">Jour suivant ⏭</button>
+    <button class="btn" id="reset">Recommencer</button>
+  </div>
+</header>
+<div class="banner" id="noAi" hidden>Démo en ligne : les réponses sont guidées par des règles, rien n'est envoyé et aucun message ne quitte votre navigateur. La version installée comprend les messages libres avec l'IA. Urgence réelle : appelez le 190.</div>
+
+<nav class="tabs" role="tablist" aria-label="Vues">
+  <button role="tab" aria-selected="true" data-pane="pPatient">Patient</button>
+  <button role="tab" aria-selected="false" data-pane="pAgenda">Agenda</button>
+  <button role="tab" aria-selected="false" data-pane="pDoctor">Médecin</button>
+</nav>
+
+<main class="grid">
+  <!-- patient -->
+  <section class="pane on" id="pPatient" aria-label="Téléphone du patient">
+    <div class="phone">
+      <div class="ph-head"><div class="av">DR</div><div><b>Cabinet Dr Demo</b><small>Assistant · répond 24h/24</small></div><span class="tag">Vous êtes le patient</span></div>
+      <div class="chat" id="pChat" aria-live="polite"></div>
+      <div class="chips" id="pChips"></div>
+      <div class="partial" id="pPartial"></div>
+      <div class="compose">
+        <button class="round mic" id="pMic" title="Message vocal" aria-label="Enregistrer un message vocal" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
+        <input id="pIn" placeholder="Écrivez comme un patient… (derja, français, arabe)" autocomplete="off">
+        <button class="round" id="pSend" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>
+      </div>
+      <div class="lang" id="pLang" hidden><label for="vlang">Langue du vocal</label><select id="vlang"><option value="ar">Derja / arabe</option><option value="fr">Français</option></select></div>
+    </div>
+  </section>
+
+  <!-- agenda -->
+  <section class="pane" id="pAgenda" aria-label="Agenda du cabinet">
+    <div class="sheet">
+      <div>
+        <h2>Agenda partagé · ce que voient la secrétaire et le médecin</h2>
+        <p class="note">Chaque rendez-vous pris, déplacé ou annulé sur WhatsApp apparaît ici tout de suite.</p>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="slots" id="slots"></div>
+      <div class="legend"><span><i style="background:var(--bubble-out);border-color:var(--green)"></i>Votre rendez-vous</span><span><i style="background:var(--paper)"></i>Patient (exemple)</span><span><i style="border-style:dashed"></i>Libre</span><span><i style="background:repeating-linear-gradient(45deg,var(--paper) 0 3px,var(--card) 3px 6px)"></i>Bloqué par le médecin</span></div>
+      <div>
+        <h3>Activité de l'assistant</h3>
+        <div class="log" id="log"></div>
+      </div>
+      <div>
+        <h3>Infos que l'assistant donne aux patients</h3>
+        <div class="office" id="office"></div>
+      </div>
+      <div>
+        <h3>Règles de sécurité</h3>
+        <ul class="rules">
+          <li>Jamais de conseil médical, de diagnostic ni d'avis sur un traitement : la question va au médecin.</li>
+          <li>Urgence (douleur à la poitrine, difficulté à respirer, malaise…) : « appelez le 190 (SAMU) tout de suite » et alerte immédiate du médecin.</li>
+          <li>Il demande poliment le motif de la visite, en quelques mots et sans insister. Le motif n'est visible que par le médecin, pour préparer la consultation ; l'assistant ne le commente jamais.</li>
+          <li>Il ne garde que le nom, le téléphone, l'heure et ce motif court. Pas de dossier médical.</li>
+          <li>Il dit au patient qu'il est l'assistant du cabinet, pas une personne.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- doctor -->
+  <section class="pane" id="pDoctor" aria-label="Téléphone du médecin">
+    <div class="phone doc">
+      <div class="ph-head doc"><div class="av">AS</div><div><b>Assistant du cabinet</b><small>Fil privé du médecin</small></div><span class="tag" id="dnd">Toutes les notifs</span></div>
+      <div class="chat doc" id="dChat" aria-live="polite"></div>
+      <div class="chips" id="dChips"></div>
+      <div class="partial" id="dPartial"></div>
+      <div class="compose">
+        <button class="round mic" id="dMic" title="Commande vocale" aria-label="Donner un ordre à la voix" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
+        <input id="dIn" placeholder="Ordre du médecin… ex : ba3d nharin ab3ath l…" autocomplete="off">
+        <button class="round" id="dSend" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>
+      </div>
+      <div class="lang"><button class="chip" id="speak" hidden>🔊 Écouter le dernier briefing</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+const OFFICE={
+  name:"Cabinet Dr Demo", doctor:"Dr Demo, médecin généraliste",
+  address:"Route de Tunis km 3, Sfax (exemple)",
+  hours:"Lundi à vendredi 8h30–12h30 et 15h–18h, samedi 8h30–12h30, fermé le dimanche",
+  price:"Consultation 50 DT (exemple)", cnam:"Accepte les patients CNAM (exemple)",
+  docs:"Carte d'identité, carnet CNAM, anciennes analyses et ordonnances",
+  leave:"Pas de congé prévu ce mois-ci (exemple)"
+};
+const START=new Date(2026,10,30,9,0); // lundi 30 novembre 2026, 9h00
+const NAMES=["Sami B.","Amira K.","Hedi M.","Rim T.","Mohamed Ben Ali","Ines C.","Walid F.","Salma Z.","Karim J.","Nour H.","Yassine D.","Leila A.","Anis S.","Mariem G.","Fares L.","Olfa R.","Bilel N.","Sonia E.","Hatem K.","Asma B."];
+const REASONS=["contrôle de tension","renouvellement d'ordonnance","fièvre et toux","résultats d'analyses","certificat médical","suivi diabète","douleur au dos","enfant, angine","fatigue","vaccin"];
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const fmtDay=s=>{const d=new Date(s+"T12:00");return JOURS[d.getDay()]+" "+d.getDate()+" "+MOIS[d.getMonth()]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function slotTimes(dow){const t=[];const add=(h1,m1,h2,m2)=>{for(let m=h1*60+m1;m<h2*60+m2;m+=30)t.push(pad(Math.floor(m/60))+":"+pad(m%60))};
+  if(dow===0)return t; add(8,30,12,30); if(dow!==6)add(15,0,18,0); return t}
+function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648}}
+
+let S; // state
+function fresh(){
+  const appts=[];const r=rnd(42);let id=1;
+  for(let i=0;i<7;i++){const d=new Date(START);d.setDate(d.getDate()+i);const ds=iso(d);
+    for(const t of slotTimes(d.getDay())){ if(r()<0.55) appts.push({id:id++,date:ds,time:t,name:NAMES[Math.floor(r()*NAMES.length)],kind:r()<0.3?"premiere":"suivi",reason:REASONS[Math.floor(r()*REASONS.length)],mine:false,confirmed:null}) }}
+  return {now:new Date(START),appts,blocked:[],nextId:id,patient:{name:"",phone:""},pMsgs:[],dMsgs:[],pHist:[],log:[],followups:[],dnd:false,inbox:[],
+    stats:{booked:0,cancelled:0,moved:0,reminders:0,saved:0,urgent:0,handoff:0,questions:{}},sel:iso(START),lastBrief:""}
+}
+S=fresh();
+
+// ---------- capabilities
+let sample=null,dict=null,tts=null;
+const aiReady=(async()=>{try{sample=await claude.use("sample")}catch(e){} if(!sample)document.getElementById("noAi").hidden=false})();
+(async()=>{try{dict=await claude.use("dictation")}catch(e){} if(dict){pMic.hidden=false;dMic.hidden=false;pLang.hidden=false;setupDict()}})();
+(async()=>{try{tts=await claude.use("tts")}catch(e){} })();
+
+// ---------- elements
+const $=id=>document.getElementById(id);
+const pChat=$("pChat"),dChat=$("dChat"),pIn=$("pIn"),dIn=$("dIn"),pMic=$("pMic"),dMic=$("dMic"),pLang=$("pLang");
+const clock=()=>{const n=S.now;$("now").textContent=fmtDay(iso(n)).replace(/^./,c=>c.toUpperCase())+" · "+pad(n.getHours())+":"+pad(n.getMinutes())};
+const stamp=()=>pad(S.now.getHours())+":"+pad(S.now.getMinutes());
+
+function bubble(box,m){const el=document.createElement("div");el.className="msg"+(m.out?" out":"")+(m.sys?" sys":"")+(m.urgent?" urgent":"")+(m.voice?" voice":"");
+  if(m.voice){const v=document.createElement("div");v.className="vn";v.innerHTML='🎙 <span class="wave"></span> <span>'+esc(m.dur||"0:05")+'</span>';el.appendChild(v);
+    const tr=document.createElement("span");tr.className="tr";tr.textContent="Transcrit : "+m.text;el.appendChild(tr)}
+  else el.appendChild(document.createTextNode(m.text));
+  if(!m.sys){const t=document.createElement("span");t.className="t";t.textContent=m.t||"";el.appendChild(t)}
+  box.appendChild(el);box.scrollTop=box.scrollHeight}
+function pSay(text,opt={}){const m=Object.assign({text,t:stamp()},opt);S.pMsgs.push(m);bubble(pChat,m)}
+function dSay(text,opt={}){const m=Object.assign({text,t:stamp()},opt);S.dMsgs.push(m);bubble(dChat,m)}
+function typing(box,on){let t=box.querySelector(".typing");if(on&&!t){t=document.createElement("div");t.className="typing";t.textContent="L'assistant écrit…";box.appendChild(t);box.scrollTop=box.scrollHeight}if(!on&&t)t.remove()}
+function log(kind,label,text){S.log.unshift({kind,label,text,t:fmtDay(iso(S.now)).split(" ").slice(0,2).join(" ")+" "+stamp()});renderLog()}
+function renderLog(){const L=$("log");L.innerHTML="";if(!S.log.length){L.innerHTML='<p class="note">Rien pour l\'instant. Écrivez au cabinet depuis le téléphone du patient.</p>';return}
+  for(const e of S.log){const r=document.createElement("div");r.className="ev";r.innerHTML='<span class="k '+e.kind+'">'+esc(e.label)+'</span><span><time>'+esc(e.t)+'</time>'+esc(e.text)+'</span>';L.appendChild(r)}}
+
+// ---------- agenda
+function dayList(){const out=[];for(let i=0;i<7;i++){const d=new Date(S.now);d.setHours(12,0,0,0);d.setDate(d.getDate()+i);if(d.getDay()!==0)out.push(iso(d))}return out}
+function isBlocked(ds,t){return S.blocked.some(b=>b.date===ds&&t>=b.from&&t<b.to)}
+function apptAt(ds,t){return S.appts.find(a=>a.date===ds&&a.time===t)}
+function isPast(ds,t){return new Date(ds+"T"+t)<=S.now}
+function freeSlots(limitDays=6){const out={};for(const ds of dayList().slice(0,limitDays)){const d=new Date(ds+"T12:00");const f=slotTimes(d.getDay()).filter(t=>!apptAt(ds,t)&&!isBlocked(ds,t)&&!isPast(ds,t));if(f.length)out[ds]=f}return out}
+function renderDays(){const D=$("days");D.innerHTML="";const list=dayList();if(!list.includes(S.sel))S.sel=list[0];
+  for(const ds of list){const d=new Date(ds+"T12:00");const n=S.appts.filter(a=>a.date===ds).length;const b=document.createElement("button");b.className="day";b.setAttribute("aria-pressed",ds===S.sel);
+    b.innerHTML=esc(JOURS[d.getDay()].slice(0,3)+" "+d.getDate())+"<small>"+n+" rdv</small>";b.onclick=()=>{S.sel=ds;renderAgenda()};D.appendChild(b)}}
+function renderSlots(){const box=$("slots");box.innerHTML="";const d=new Date(S.sel+"T12:00");
+  for(const t of slotTimes(d.getDay())){const a=apptAt(S.sel,t);const el=document.createElement("div");
+    if(a){el.className="slot "+(a.mine?"you":"ex");el.innerHTML='<span class="h">'+t+'</span><span class="n">'+esc(a.mine?("★ "+a.name):a.name)+(a.kind==="premiere"?" · 1re visite":"")+'</span>'}
+    else if(isBlocked(S.sel,t)){el.className="slot blocked";el.innerHTML='<span class="h">'+t+'</span><span class="n">Bloqué</span>'}
+    else{el.className="slot free";el.innerHTML='<span class="h">'+t+'</span><span class="n">'+(isPast(S.sel,t)?"passé":"libre")+'</span>'}
+    box.appendChild(el)}}
+function renderAgenda(){renderDays();renderSlots()}
+function renderOffice(){const o=$("office");o.innerHTML="";[["Adresse",OFFICE.address],["Horaires",OFFICE.hours],["Tarif",OFFICE.price],["CNAM",OFFICE.cnam],["À apporter",OFFICE.docs],["Congés",OFFICE.leave]].forEach(([k,v])=>{const d=document.createElement("div");d.innerHTML="<span>"+esc(k)+"</span>"+esc(v);o.appendChild(d)})}
+const myAppts=()=>S.appts.filter(a=>a.mine&&!isPast(a.date,a.time));
+
+// ---------- urgency safety net (keywords, in addition to the AI)
+const URG=/(sadr|sder|صدر|poitrine|nitnaffes|ntnaffes|tnaffes|نتنفس|respir|inconscient|tay7|ghma|غمى|يغمى|saign|dem barcha|دم برشا|190|ambulance|urgence|3ajel|عاجل|kalb|qalb|cœur|coeur|حادث|accident)/i;
+
+// ---------- patient AI
+const PATIENT_RULES=()=>`Tu es l'assistant WhatsApp du ${OFFICE.name} (${OFFICE.doctor}). Tu écris comme une secrétaire tunisienne polie et chaleureuse.
+Date et heure actuelles : ${fmtDay(iso(S.now))} ${stamp()}.
+Infos du cabinet : adresse ${OFFICE.address} ; horaires ${OFFICE.hours} ; ${OFFICE.price} ; ${OFFICE.cnam} ; à apporter : ${OFFICE.docs} ; ${OFFICE.leave}.
+Créneaux LIBRES (n'en propose aucun autre) : ${JSON.stringify(freeSlots())}
+Rendez-vous à venir de ce patient : ${JSON.stringify(myAppts().map(a=>({date:a.date,time:a.time})))}
+Profil connu du patient : ${JSON.stringify(S.patient)}
+
+Règles :
+- Réponds dans la langue et l'écriture du patient (derja tunisienne en lettres latines ou arabes, français ou arabe). 1 à 3 phrases courtes, naturelles.
+- Si on te demande si tu es humain : dis que tu es l'assistant automatique du cabinet.
+- JAMAIS de conseil médical, diagnostic, avis sur un médicament, un résultat ou un traitement. Pour toute question médicale : dis gentiment que tu transmets la question au médecin, action "handoff".
+- URGENCE (douleur à la poitrine, difficulté à respirer, malaise, perte de connaissance, saignement important, accident, enfant très malade…) : dis d'appeler le 190 (SAMU) tout de suite, action "urgent".
+- Pour prendre rendez-vous il faut : nom, numéro de téléphone, première visite ou suivi, et le MOTIF de la visite, puis le patient choisit un créneau.
+- Le motif : demande-le une seule fois, poliment et professionnellement, comme une bonne secrétaire, en expliquant que c'est pour que le docteur prépare la consultation. Exemple en derja : « Bech el docteur ywaddher rou7ou, tnajjem t9olli b kelmtin chnoua sbab el ziyara ? (contrôle, analyses, ordonnance, 7ararra…) ». Exemple en français : « Pour que le docteur prépare votre consultation, pouvez-vous m'indiquer en quelques mots le motif de votre visite ? ». Ne pose AUCUNE autre question médicale, ne commente pas le motif, ne rassure pas et ne donne aucun avis. Si le patient ne veut pas le dire, accepte (motif "non précisé"). Si le motif décrit une urgence, applique la règle URGENCE. Mets le motif résumé en 2-5 mots dans "reason". Propose 2 ou 3 créneaux libres proches de ce qu'il veut. Fais "book" seulement quand le patient a choisi un créneau précis ET que tu as son nom et son téléphone.
+- Pour déplacer : "reschedule" avec la nouvelle date/heure choisie. Pour annuler : "cancel" (date/heure de son rdv). S'il n'y a rien de libre qui lui convient : "waitlist".
+- Si le patient répond "non" / "ma najamch" à un rappel, propose de déplacer ou annule s'il le demande.
+- Tu ne dois jamais inventer d'informations sur le cabinet.
+
+Réponds UNIQUEMENT avec ce JSON :
+{"reply":"message au patient","action":{"type":"none|book|cancel|reschedule|waitlist|handoff|urgent","date":"YYYY-MM-DD","time":"HH:MM","name":"","phone":"","kind":"premiere|suivi","reason":"motif court ou vide","topic":"en 3-6 mots, le sujet pour le médecin (urgence : le symptôme décrit)"}}`;
+
+async function patientTurn(text,voice){
+  pSay(text,{out:true,voice:!!voice,dur:voice?("0:"+pad(Math.min(59,Math.max(3,Math.round(text.length/9))))):undefined});
+  S.pHist.push({role:"user",content:(voice?"[message vocal transcrit] ":"")+text});
+  const kw=URG.test(text);
+  await aiReady;
+  if(!sample){fallbackPatient(text,kw);return}
+  typing(pChat,true);
+  let res;
+  try{ res=await sample.json([{role:"user",content:PATIENT_RULES()+"\n\nConversation (le dernier message est celui à traiter) :\n"+S.pHist.slice(-14).map(m=>(m.role==="user"?"PATIENT : ":"ASSISTANT : ")+m.content).join("\n")}],{modelTier:"default",cache:false}) }
+  catch(e){typing(pChat,false);if(e&&e.code==="not_granted"){document.getElementById("noAi").hidden=false;fallbackPatient(text,kw);return}
+    pSay(e&&e.code==="rate_limited"?"L'assistant est très sollicité, réessayez dans un instant.":"Je n'ai pas pu répondre, réessayez.");return}
+  typing(pChat,false);
+  let reply=(res&&res.reply)||"";const a=(res&&res.action)||{type:"none"};
+  if(kw&&a.type!=="urgent"&&/sadr|poitrine|respir|nitnaffes|صدر|نتنفس|inconscient|ghma|saign/i.test(text)){a.type="urgent";a.topic=a.topic||"symptôme grave signalé"}
+  reply=applyPatientAction(a,reply);
+  if(reply){pSay(reply);S.pHist.push({role:"assistant",content:reply})}
+}
+function applyPatientAction(a,reply){
+  if(a.reason)S.patient.reason=a.reason;if(a.name)S.patient.name=a.name; if(a.phone)S.patient.phone=a.phone;
+  const t=a.type;
+  if(t==="book"||t==="reschedule"){
+    const ok=a.date&&a.time&&slotTimes(new Date(a.date+"T12:00").getDay()).includes(a.time)&&!apptAt(a.date,a.time)&&!isBlocked(a.date,a.time)&&!isPast(a.date,a.time);
+    if(!ok){const f=freeSlots();const first=Object.entries(f).slice(0,2).map(([d,ts])=>fmtDay(d)+" à "+ts.slice(0,2).join(" ou ")).join(", ");return "Ce créneau n'est plus libre. Je peux vous proposer : "+first+". Lequel vous convient ?"}
+    if(t==="reschedule"){const old=myAppts()[0];if(old){S.appts=S.appts.filter(x=>x!==old);S.stats.moved++;log("rdv","Déplacé",(S.patient.name||"Patient")+" : "+fmtDay(old.date)+" "+old.time+" → "+fmtDay(a.date)+" "+a.time)}}
+    else{S.stats.booked++;log("rdv","Réservé",(a.name||S.patient.name||"Patient")+" · "+fmtDay(a.date)+" à "+a.time+(a.kind==="premiere"?" · 1re visite":""))}
+    S.appts.push({id:S.nextId++,date:a.date,time:a.time,name:a.name||S.patient.name||"Vous",kind:a.kind||"suivi",reason:a.reason||S.patient.reason||"non précisé",mine:true,confirmed:null});
+    S.sel=a.date;renderAgenda();
+    notifyDoctor((t==="reschedule"?"🔁 RDV déplacé : ":"📅 Nouveau RDV : ")+(a.name||S.patient.name)+", "+fmtDay(a.date)+" à "+a.time+"\nMotif : "+(a.reason||S.patient.reason||"non précisé"),false);
+  }
+  if(t==="cancel"){const m=myAppts().find(x=>(!a.date||x.date===a.date)&&(!a.time||x.time===a.time))||myAppts()[0];
+    if(m){S.appts=S.appts.filter(x=>x!==m);S.stats.cancelled++;log("rdv","Annulé",(m.name)+" · "+fmtDay(m.date)+" "+m.time+" (créneau libéré)");renderAgenda();
+      notifyDoctor("❌ Annulation : "+m.name+", "+fmtDay(m.date)+" à "+m.time+". Créneau libéré.",false);
+      const w=S.inbox.find(i=>i.kind==="waitlist");if(w)log("sui","Liste d'attente","Créneau proposé à la personne en liste d'attente")}}
+  if(t==="waitlist"){S.inbox.push({kind:"waitlist"});log("sui","Liste d'attente",(S.patient.name||"Patient")+" sera prévenu si un créneau se libère")}
+  if(t==="handoff"){S.stats.handoff++;const q=a.topic||"question pour le médecin";S.stats.questions[q]=(S.stats.questions[q]||0)+1;log("doc","Au médecin",(S.patient.name||"Patient")+" : "+q);
+    notifyDoctor("💬 Question d'un patient à traiter ("+(S.patient.name||"patient")+", "+(S.patient.phone||"n° inconnu")+") : "+q,false)}
+  if(t==="urgent"){S.stats.urgent++;log("urg","Urgence",(S.patient.name||"Patient")+" : "+(a.topic||"symptôme grave")+" · orienté vers le 190");
+    notifyDoctor("🚨 URGENT · "+(S.patient.name||"Un patient")+" ("+(S.patient.phone||"n° inconnu")+") signale : "+(a.topic||"symptôme grave")+". Le patient a été orienté vers le 190.",true);
+    if(!/190/.test(reply))reply=(reply?reply+"\n":"")+"Kallem el 190 (SAMU) tawa ! / Appelez le 190 (SAMU) tout de suite."}
+  return reply
+}
+async function fallbackPatient(text,kw){
+  typing(pChat,true);await new Promise(r=>setTimeout(r,700));typing(pChat,false);
+  const {reply,action}=localPatient(text,kw);const out=action?applyPatientAction(action,reply):reply;if(out)pSay(out)
+}
+// ---------- moteur guidé (sans IA) : version en ligne de la démo, aucun message ne quitte le navigateur
+const P_FLOW=()=>S.flow||(S.flow={step:null});
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const langOf=t=>/[\u0600-\u06ff]/.test(t)?"ar":/\b(bonjour|bonsoir|je|vous|est|merci|voudrais|demain|pour|une?|les?|suis|oui|non)\b/.test(norm(t))&&!/\b(n7eb|ena|chnoua|mta3|ghodwa|aslema|nejjem|9addech|fi|w)\b/.test(norm(t))?"fr":"dj";
+const say=(dj,fr,ar)=>({dj,fr,ar})[P_FLOW().lang||"dj"];
+const JOURS_RE=[/dimanche|a7ad|الاحد|الأحد/,/lundi|thnin|الاثنين/,/mardi|thleth|الثلاثاء/,/mercredi|erb3a|الاربعاء|الأربعاء/,/jeudi|khmis|الخميس/,/vendredi|jom3a|الجمعة/,/samedi|sebt|السبت/];
+function dateIn(t){const n=norm(t),d=new Date(S.now);d.setHours(12,0,0,0);
+  if(/ba3d ghodwa|apres[- ]demain|بعد غد/.test(n)){d.setDate(d.getDate()+2);return iso(d)}
+  if(/ghodwa|demain|غدوة|غدا/.test(n)){d.setDate(d.getDate()+1);return iso(d)}
+  if(/lyoum|el youm|aujourd|اليوم/.test(n))return iso(d);
+  for(let i=0;i<7;i++)if(JOURS_RE[i].test(n)){d.setDate(d.getDate()+(((i-d.getDay()+7)%7)||7));return iso(d)}
+  return ""}
+const timeIn=t=>{const m=t.match(/\b(\d{1,2})\s*(?:h|:)\s*(\d{2})?/i);return m?pad(+m[1])+":"+(m[2]||"00"):""};
+function offer(text){const f=P_FLOW(),want=dateIn(text)||f.want||"",n=norm(text);f.want=want;
+  if(/sbe7|matin|صباح/.test(n))f.part="am";else if(/3chia|apres[- ]midi|مساء/.test(n))f.part="pm";
+  const free=Object.entries(freeSlots()).sort(([a],[b])=>(b===want)-(a===want)||a.localeCompare(b)),ok=t=>!f.part||(f.part==="am")===(t<"13:00");
+  let all=free.flatMap(([d,ts])=>ts.filter(ok).map(t=>({d,t})));if(!all.length)all=free.flatMap(([d,ts])=>ts.map(t=>({d,t})));
+  f.options=all.slice(0,3).map(o=>({...o,label:fmtDay(o.d)+" · "+o.t}));f.step="slot";
+  chips($("pChips"),f.options.map(o=>o.label),t=>patientTurn(t),pIn);
+  const list=f.options.map(o=>"• "+o.label).join("\n");
+  return say("3andi hedhom fer8in :\n","Voici les créneaux libres :\n","المواعيد المتاحة :\n")+list+"\n"+say("Anehou ysa3dek ?","Lequel vous convient ?","أيّ موعد يناسبك؟")}
+function readInfo(text){const f=P_FLOW(),ph=text.match(/(?:\+?216[\s.]?)?(\d{2}[\s.]?\d{3}[\s.]?\d{3})\b/);if(ph)S.patient.phone=ph[1];
+  const nm=text.match(/(?:^|[\s,])(?:ena|ana|je suis|je m'appelle|esmi|ismi|أنا|انا|اسمي)\s+(\p{L}[\p{L}' -]{1,30}?)(?=\s*[,;\d]|$)/iu);
+  if(nm)S.patient.name=nm[1].trim();
+  else if(f.step==="info"){const first=text.replace(ph?ph[0]:"","").split(/[,;\n]/).map(x=>x.trim()).find(Boolean);if(first&&/^\p{L}[\p{L}' -]*$/u.test(first)&&first.split(/\s+/).length<=3)S.patient.name=first}
+  if(/premi|awel|أول/.test(norm(text)))f.kind="premiere"}
+function book(text){const f=P_FLOW();f.want=dateIn(text)||f.want;
+  if(/sbe7|matin|صباح/.test(norm(text)))f.part="am";else if(/3chia|apres[- ]midi|مساء/.test(norm(text)))f.part="pm";
+  if(!S.patient.name||!S.patient.phone){f.step="info";return {reply:!S.patient.name&&!S.patient.phone?say("Mar7be ! Chnoua ismek w numrouk ?","Avec plaisir. Votre nom et votre numéro de téléphone ?","مرحبا! ما اسمك ورقم هاتفك؟"):S.patient.name?say("Mar7be "+S.patient.name+" ! A3tini numrouk zeda, 3aychek.","Merci "+S.patient.name+". Et votre numéro de téléphone ?","مرحبا "+S.patient.name+"، ما رقم هاتفك؟"):say("W chnoua ismek ?","Et votre nom ?","وما اسمك؟")}}
+  if(!f.asked){f.asked=true;f.step="reason";return {reply:say("Merci "+S.patient.name+". Bech el docteur ywaddher rou7ou, tnajjem t9olli b kelmtin chnoua sbab el ziyara ?","Merci "+S.patient.name+". Pour que le docteur prépare votre consultation, quel est le motif de votre visite, en quelques mots ?","شكرا "+S.patient.name+". حتى يستعدّ الطبيب، ما سبب الزيارة باختصار؟")}}
+  return {reply:offer(text)}}
+function localPatient(text,kw){const f=P_FLOW(),n=norm(text);if(!f.lang||/[\p{L}]{4,}/u.test(text)&&!f.step)f.lang=langOf(text);
+  if(kw){f.step=null;return {reply:say("Kallem el 190 (SAMU) tawa ! 3lamt el docteur.","Appelez le 190 (SAMU) tout de suite. Je préviens le docteur.","اتصل بالـ190 (الإسعاف) فورا. أعلمتُ الطبيب."),action:{type:"urgent",topic:text.slice(0,60)}}}
+  if(f.step==="confirm"){f.step=null;const m=myAppts()[0];
+    if(/^\s*(oui|ey|ayh|ok|d'accord|نعم|اي)/.test(n)){if(m)m.confirmed=true;return {reply:say("Behi, nestannewek !","C'est confirmé, à demain !","تمّ التأكيد، إلى الغد!")}}
+    if(/^\s*(non|le|la|لا)\b|najamch/.test(n)||/^\s*لا/.test(text)){f.move=true;return {reply:say("Mouch mochkel, nbaddlouh. ","Pas de souci, on le déplace. ","لا مشكلة، نغيّره. ")+offer("")}}}
+  if(f.step==="slot"){const t=timeIn(text),d=dateIn(text),o=f.options.find(x=>x.label===text)||f.options.find(x=>x.t===t&&(!d||x.d===d))||(t&&{d:d||f.options[0]?.d,t});
+    if(o&&o.d&&(freeSlots()[o.d]||[]).includes(o.t)){const type=f.move?"reschedule":"book";f.step=null;f.move=false;f.want=f.part="";resetChips();
+      return {reply:say("Behi "+(S.patient.name||"")+", maw3dek "+fmtDay(o.d)+" à "+o.t+". Nab3athlek rappel nhar 9bal.","C'est noté "+(S.patient.name||"")+" : "+fmtDay(o.d)+" à "+o.t+". Vous recevrez un rappel la veille.","تمّ الحجز "+(S.patient.name||"")+" : "+fmtDay(o.d)+" "+o.t+". سنذكّرك قبل يوم."),action:{type,date:o.d,time:o.t,name:S.patient.name,phone:S.patient.phone,kind:f.kind||"suivi",reason:S.patient.reason}}}
+    if(t||d||/matin|sbe7|3chia|apres/.test(n))return {reply:offer(text)}}
+  if(f.step==="reason"){S.patient.reason=/^(non|le|la|لا)\b/.test(n)?"non précisé":text.slice(0,40);return {reply:offer("")}}
+  if(/robot|insen|humain|bot\b|إنسان|انسان/.test(n))return {reply:say("Ena l'assistant automatique mta3 el cabinet, moch insen. El as2la el tebbiya n3addihom lel docteur.","Je suis l'assistant automatique du cabinet, pas une personne. Les questions médicales vont au docteur.","أنا المساعد الآلي للعيادة ولست شخصا. الأسئلة الطبية أحيلها إلى الطبيب.")};
+  if(/nbaddel|deplacer|reporter|changer|نبدل|تغيير/.test(n)){if(!myAppts().length)return {reply:say("Ma l9itch maw3ed b ismek. T7eb te5ou wa7ed ?","Je ne trouve pas de rendez-vous à votre nom. Voulez-vous en prendre un ?","لم أجد موعدا باسمك. هل تريد حجز موعد؟")};f.move=true;return {reply:offer(text)}}
+  if(/annul|nalghi|nlghi|najamch nji|الغاء|إلغاء|نلغي/.test(n)){const m=myAppts()[0];return m?{reply:say("Tlgha el maw3ed. Ken t7eb wa7ed ekher, 9olli.","Le rendez-vous est annulé. Dites-moi si vous en voulez un autre.","أُلغي الموعد. أخبرني إن أردت موعدا آخر."),action:{type:"cancel",date:m.date,time:m.time}}:{reply:say("Ma 3andekch maw3ed tawa.","Vous n'avez pas de rendez-vous en cours.","ليس لديك موعد حاليا.")}}
+  readInfo(text);
+  if(f.step==="info")return book(text);
+  if(/\bdwa|medicament|sokhana|7ararra|antibio|doliprane|resultat|analyse|tension|waj3|douleur|دواء|تحليل|وجع|حرارة/.test(n))return {reply:say("Hedha so2al tebbi, ma nejjemch njewbek ena. Ab3athtou lel docteur w yjewbek.","C'est une question médicale : je ne peux pas y répondre. Je la transmets au docteur.","هذا سؤال طبي لا يمكنني الإجابة عنه. أحلته إلى الطبيب."),action:{type:"handoff",topic:text.slice(0,60)}}
+  if(/9addech|combien|tarif|prix|soum|cnam|بكم|سعر|كنام/.test(n))return {reply:OFFICE.price+". "+OFFICE.cnam+"."};
+  if(/horaire|wa9t|ouvert|7allin|7alin|توقيت/.test(n))return {reply:OFFICE.hours+"."};
+  if(/adresse|win|\bou\b|blasa|وين|عنوان/.test(n))return {reply:OFFICE.address+"."};
+  if(/apporter|njib|papier|document|وثائق/.test(n))return {reply:OFFICE.docs+"."};
+  if(/rendez|rdv|maw3ed|consultation|موعد/.test(n)||(S.patient.name&&S.patient.phone&&/\d{3}/.test(text)))return book(text);
+  if(/merci|3aychek|y3aychek|شكرا/.test(n))return {reply:say("Mar7be bik !","Avec plaisir !","على الرحب!")};
+  return {reply:say("Nejjem n3awnek fi rendez-vous, el horaires, el adresse w el ta3rifa. Chnoua t7eb ?","Je peux vous aider pour un rendez-vous, les horaires, l'adresse ou le tarif. Que souhaitez-vous ?","يمكنني مساعدتك في موعد أو التوقيت أو العنوان أو السعر. ماذا تريد؟")}}
+const resetChips=()=>chips($("pChips"),P_CHIPS,t=>patientTurn(t),pIn);
+
+function localDoctor(text){const n=norm(text),tomorrow=dateIn("demain"),d=dateIn(text),fr=langOf(text)==="fr",r=(dj,f)=>fr?f:dj;
+  if(/rapport|bilan/.test(n))return {action:{type:"month_report"}};
+  if(/briefing|resume/.test(n))return {action:{type:"briefing"}};
+  if(/rappel|تذكير/.test(n))return {reply:r("Behi, b3atht el rappels.","C'est fait, rappels envoyés."),action:{type:"reminders",date:d||tomorrow}};
+  if(/koll chay|tout recevoir|toutes les notif|reactive/.test(n))return {reply:r("Behi, nab3athlek kol chay.","D'accord, vous recevez tout à nouveau."),action:{type:"dnd_off"}};
+  if(/urgen|derange/.test(n))return {reply:r("Behi docteur, ken l'urgent.","D'accord docteur, seulement les urgences."),action:{type:"dnd_on"}};
+  if(/bloqu|sakker|indispo|absent|najamch/.test(n)){const h=(text.match(/\d{1,2}\s*[h:]\s*\d{0,2}/gi)||[]).map(timeIn);
+    let from="08:00",to="19:00";if(h.length>1)[from,to]=h;else if(/avant|9bal/.test(n)&&h[0])to=h[0];else if(h[0])from=h[0];else if(/matin|sbe7/.test(n))to="13:00";else if(/apres[- ]midi|3chia/.test(n))from="13:00";
+    return {reply:r("Behi, sakkart ","C'est bloqué : ")+fmtDay(d||iso(S.now))+" "+from+"–"+to+".",action:{type:"block",date:d||iso(S.now),from,to}}}
+  if(/ab3ath|envoie|envoyer|es2el|demande a/.test(n)){const known=[...new Set([S.patient.name,...S.appts.map(a=>a.name)])].filter(Boolean).find(x=>n.includes(norm(x).split(" ")[0]));
+    const who=known||(text.match(/(?:\bl|à|a)\s+(\p{L}{3,})/iu)||[])[1]||"le patient",m=n.match(/(\d+)\s*(?:jours?|ayem|iyem|nhar)/);
+    const in_days=m?+m[1]:/nharin/.test(n)?2:/semaine|jem3a/.test(n)?7:/ghodwa|demain/.test(n)?1:2;
+    return {reply:r("Behi docteur, nab3ath l "+who+".","C'est prévu, j'écrirai à "+who+"."),action:{type:"followup",patient:who,in_days,question:r("Aslema "+who+", el docteur y7eb ya3ref kifech 7altek ?","Bonjour "+who+", le docteur aimerait savoir comment vous allez.")}}}
+  if(/chkoun|qui |liste|3andi|programme|rendez|rdv|شكون/.test(n)||d)return {action:{type:"day_list",date:d||iso(S.now)}};
+  return {reply:r("Nejjem na3tik el lista mta3 nhar, nbloqui wa9t, nab3ath rappels wala message l patient, w na3mel briefing wala rapport.","Je peux donner la liste d'un jour, bloquer un créneau, envoyer les rappels ou un message à un patient, faire le briefing ou le rapport."),action:{type:"none"}}}
+
+// ---------- doctor side
+function notifyDoctor(text,urgent){ if(S.dnd&&!urgent){S.inbox.push({kind:"later",text});return} dSay(text,{urgent}) }
+function dayAppts(ds){return S.appts.filter(a=>a.date===ds).sort((x,y)=>x.time.localeCompare(y.time))}
+function briefing(){const ds=iso(S.now);const L=dayAppts(ds);const nw=L.filter(a=>a.kind==="premiere").length;const later=S.inbox.filter(i=>i.kind==="later");
+  const urg=S.log.filter(e=>e.kind==="urg").length;
+  let txt="☀️ Bonjour Docteur. Aujourd'hui, "+fmtDay(ds)+" : "+L.length+" rendez-vous"+(nw?" dont "+nw+" première"+(nw>1?"s":"")+" visite"+(nw>1?"s":""):"")+".";
+  if(L.length)txt+="\nPremier patient à "+L[0].time+", dernier à "+L[L.length-1].time+".\n"+L.slice(0,5).map(a=>a.time+" "+a.name+(a.reason?" · "+a.reason:"")).join("\n")+(L.length>5?"\n… et "+(L.length-5)+" autres (demandez « chkoun 3andi lyoum »)":"");
+  const conf=L.filter(a=>a.confirmed===true).length;if(conf)txt+="\n"+conf+" ont confirmé leur venue hier.";
+  if(later.length)txt+="\n"+later.length+" message"+(later.length>1?"s":"")+" en attente pendant votre mode « urgences seulement ».";
+  if(urg)txt+="\n"+urg+" alerte"+(urg>1?"s":"")+" urgente"+(urg>1?"s":"")+" déjà signalée"+(urg>1?"s":"")+".";
+  const fu=S.followups.filter(f=>f.due===ds&&!f.sent).length;if(fu)txt+="\n"+fu+" suivi"+(fu>1?"s":"")+" patient prévu"+(fu>1?"s":"")+" aujourd'hui.";
+  S.lastBrief=txt;dSay(txt);if(tts)$("speak").hidden=false}
+function monthReport(){const s=S.stats;const all=S.appts.length;
+  const q=Object.entries(s.questions).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>"· "+k+" ("+v+")").join("\n")||"· aucune pour l'instant";
+  const byDay={};S.appts.forEach(a=>{const d=JOURS[new Date(a.date+"T12:00").getDay()];byDay[d]=(byDay[d]||0)+1});const top=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  dSay("📊 Rapport du mois (démo)\n· Rendez-vous dans l'agenda : "+all+"\n· Pris par l'assistant : "+s.booked+" · déplacés : "+s.moved+" · annulés : "+s.cancelled+"\n· Rappels envoyés : "+s.reminders+" · créneaux libérés grâce aux rappels : "+s.saved+"\n· Questions transmises au médecin : "+s.handoff+" · urgences : "+s.urgent+(top?"\n· Jour le plus chargé : "+top[0]:"")+"\n· Sujets les plus fréquents :\n"+q)}
+const DOC_RULES=()=>`Tu es l'assistant du ${OFFICE.name}. Le médecin te parle (derja tunisienne, français ou arabe). Transforme son message en une action.
+Date et heure actuelles : ${fmtDay(iso(S.now))} ${stamp()} (aujourd'hui = ${iso(S.now)}).
+Patients connus : ${JSON.stringify([...new Set(S.appts.map(a=>a.name))])}
+Types d'action :
+- "followup" : envoyer plus tard un message à un patient (patient, in_days, question = le message poli à envoyer au patient, en derja latin si le médecin parle derja, SANS conseil médical).
+- "reminders" : envoyer maintenant les rappels pour une date (date).
+- "dnd_on" : ne le déranger que pour les urgences. "dnd_off" : tout recevoir à nouveau.
+- "day_list" : la liste des rendez-vous d'une date (date ; "ghodwa" = demain).
+- "briefing" : le résumé du jour. "month_report" : le rapport du mois.
+- "block" : bloquer des créneaux (date, from "HH:MM", to "HH:MM") quand il ne peut pas recevoir.
+- "none" : autre chose ; réponds simplement.
+Réponds UNIQUEMENT avec ce JSON : {"reply":"confirmation courte au médecin, dans sa langue","action":{"type":"…","patient":"","in_days":0,"question":"","date":"YYYY-MM-DD","from":"","to":""}}`;
+async function doctorTurn(text,voice){
+  dSay(text,{out:true,voice:!!voice,dur:voice?"0:0"+Math.min(9,Math.max(2,Math.round(text.length/12))):undefined});
+  await aiReady;typing(dChat,true);let r;
+  if(!sample){await new Promise(x=>setTimeout(x,600));r=localDoctor(text)}
+  else try{r=await sample.json([{role:"user",content:DOC_RULES()+"\n\nMessage du médecin : "+text}],{modelTier:"default",cache:false})}
+  catch(e){typing(dChat,false);dSay(e&&e.code==="rate_limited"?"Très sollicité, réessayez dans un instant.":"Je n'ai pas compris, reformulez.");return}
+  typing(dChat,false);const a=(r&&r.action)||{type:"none"};let reply=r&&r.reply||"C'est noté.";
+  switch(a.type){
+    case "followup":{const n=Math.max(1,parseInt(a.in_days)||2);const due=new Date(S.now);due.setDate(due.getDate()+n);
+      const mine=S.patient.name&&a.patient&&S.patient.name.toLowerCase().split(" ")[0]===String(a.patient).toLowerCase().split(" ")[0];
+      S.followups.push({due:iso(due),patient:a.patient||"le patient",question:a.question||"Aslema, el docteur y7eb ya3ref kifech 7altek ?",mine,sent:false});
+      log("sui","Suivi prévu",(a.patient||"patient")+" · "+fmtDay(iso(due))+(mine?" (c'est vous, côté patient)":""));dSay(reply+"\n(Message prévu le "+fmtDay(iso(due))+". Utilisez « Jour suivant » pour avancer le temps.)");break}
+    case "reminders":{const ds=a.date||iso(new Date(S.now.getTime()+864e5));sendReminders(ds);dSay(reply);break}
+    case "dnd_on":S.dnd=true;$("dnd").textContent="Urgences seulement";dSay(reply);break;
+    case "dnd_off":{S.dnd=false;$("dnd").textContent="Toutes les notifs";const later=S.inbox.filter(i=>i.kind==="later");S.inbox=S.inbox.filter(i=>i.kind!=="later");dSay(reply+(later.length?"\nPendant ce temps :\n"+later.map(l=>"· "+l.text).join("\n"):""));break}
+    case "day_list":{const ds=a.date||iso(S.now);const L=dayAppts(ds);dSay(fmtDay(ds)+" : "+L.length+" rendez-vous\n"+(L.map(x=>x.time+"  "+x.name+(x.kind==="premiere"?" (1re visite)":"")+(x.reason?" · "+x.reason:"")).join("\n")||"Aucun."));break}
+    case "briefing":briefing();break;
+    case "month_report":monthReport();break;
+    case "block":{if(a.date&&a.from&&a.to){S.blocked.push({date:a.date,from:a.from,to:a.to});const hit=S.appts.filter(x=>x.date===a.date&&x.time>=a.from&&x.time<a.to);S.sel=a.date;renderAgenda();log("doc","Bloqué",fmtDay(a.date)+" "+a.from+"–"+a.to+(hit.length?" · "+hit.length+" patient(s) à reprogrammer":""));dSay(reply+(hit.length?"\n"+hit.length+" rendez-vous déjà pris dans ce créneau : je propose un autre horaire à ces patients.":""))}else dSay(reply);break}
+    default:dSay(reply)
+  }
+}
+function sendReminders(ds){const L=dayAppts(ds);let n=0;for(const a of L){if(a.reminded)continue;a.reminded=true;n++;S.stats.reminders++;
+  if(a.mine){P_FLOW().step="confirm";pSay("🔔 Rappel : rendez-vous ghodwa, "+fmtDay(ds)+" à "+a.time+", m3a "+OFFICE.doctor.split(",")[0]+".\nConfirmer ? Répondez oui ou non.");S.pHist.push({role:"assistant",content:"Rappel envoyé pour le rendez-vous du "+ds+" à "+a.time+". Confirmer ? oui ou non."})}
+  else{const r=Math.random();if(r<0.1){a.cancelledByReminder=true}else a.confirmed=r<0.8?true:null}}
+  const freed=L.filter(a=>a.cancelledByReminder);freed.forEach(a=>{S.appts=S.appts.filter(x=>x!==a);S.stats.saved++;log("rap","Libéré",a.name+" ne pourra pas venir · "+fmtDay(ds)+" "+a.time+" libéré")});
+  log("rap","Rappels",n+" rappel"+(n>1?"s":"")+" envoyé"+(n>1?"s":"")+" pour "+fmtDay(ds));renderAgenda()}
+
+// ---------- time travel
+function nextDay(){S.now.setDate(S.now.getDate()+1);if(S.now.getDay()===0)S.now.setDate(S.now.getDate()+1);S.now.setHours(7,30,0,0);clock();
+  pSay(fmtDay(iso(S.now)).replace(/^./,c=>c.toUpperCase()),{sys:true});dSay(fmtDay(iso(S.now)).replace(/^./,c=>c.toUpperCase()),{sys:true});
+  briefing();
+  for(const f of S.followups){if(!f.sent&&f.due<=iso(S.now)){f.sent=true;log("sui","Suivi envoyé",f.patient+" : "+f.question);
+    if(f.mine){pSay(f.question);S.pHist.push({role:"assistant",content:f.question+" (message de suivi du médecin : transmets la réponse du patient au médecin avec action handoff)"})}
+    else{dSay("📨 Réponse de "+f.patient+" à votre suivi (exemple) : « Hamdoullah a7sen, merci docteur. »")}}}
+  const tom=new Date(S.now);tom.setDate(tom.getDate()+1);if(tom.getDay()===0)tom.setDate(tom.getDate()+1);sendReminders(iso(tom));
+  renderAgenda()}
+
+// ---------- dictation (voice notes)
+let dictTarget=null,dictText="";
+function setupDict(){
+  dict.onPartial(({text})=>{const el=dictTarget==="p"?$("pPartial"):$("dPartial");el.textContent="🎙 "+text});
+  dict.onFinal(({text})=>{dictText+=(dictText?" ":"")+text;const el=dictTarget==="p"?$("pPartial"):$("dPartial");el.textContent="🎙 "+dictText});
+  dict.onState(({state})=>{const on=state==="listening"||state==="starting";pMic.dataset.on=(on&&dictTarget==="p")?"1":"0";dMic.dataset.on=(on&&dictTarget==="d")?"1":"0";
+    if(state==="idle"&&dictTarget){const who=dictTarget,txt=dictText.trim();dictTarget=null;dictText="";$("pPartial").textContent="";$("dPartial").textContent="";if(txt){who==="p"?patientTurn(txt,true):doctorTurn(txt,true)}}});
+}
+function micClick(who){
+  if(dictTarget){dict.stop().catch(()=>{});return}
+  dictTarget=who;dictText="";const lang=who==="p"?$("vlang").value:"fr";
+  dict.start({language:lang}).catch(e=>{dictTarget=null;const el=who==="p"?$("pPartial"):$("dPartial");el.textContent=e&&e.code==="not_granted"?"Micro refusé : écrivez le message.":"Le vocal n'est pas disponible ici, écrivez le message.";if(e&&e.code==="not_granted"){pMic.hidden=true;dMic.hidden=true}})
+}
+pMic.onclick=()=>micClick("p");dMic.onclick=()=>micClick("d");
+
+// ---------- inputs & suggestion chips
+function sendP(){const v=pIn.value.trim();if(!v)return;pIn.value="";patientTurn(v)}
+function sendD(){const v=dIn.value.trim();if(!v)return;dIn.value="";doctorTurn(v)}
+$("pSend").onclick=sendP;pIn.addEventListener("keydown",e=>{if(e.key==="Enter")sendP()});
+$("dSend").onclick=sendD;dIn.addEventListener("keydown",e=>{if(e.key==="Enter")sendD()});
+const P_CHIPS=["Aslema, n7eb rendez-vous m3a docteur","9addech el consultation ? w taqblou CNAM ?","Ena Salma, 22 123 456, première visite, ghodwa sbe7","Ma najamch nji, n7eb nbaddel el rendez-vous","3andi waja3 fi sadri w ma najamch nitnaffes","Ennajem nekhou dwa mta3 el sokhana ?","Inti robot wala insen ?"];
+const D_CHIPS=["Chkoun 3andi ghodwa ?","Ba3d nharin ab3ath l Salma, es2elha kifech 7alha","Ma n7eb nesma3 ken l'urgent lyoum","Ghodwa ma najamch ba3d 15h, bloqui l'après-midi","Ab3ath rappel lel patients mta3 ghodwa","Briefing","Rapport mta3 chhar"];
+function chips(box,list,fn,input){box.innerHTML="";list.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=()=>{input.value="";fn(c)};box.appendChild(b)})}
+chips($("pChips"),P_CHIPS,t=>patientTurn(t),pIn);chips($("dChips"),D_CHIPS,t=>doctorTurn(t),dIn);
+$("speak").onclick=()=>{if(tts&&S.lastBrief)tts.speak(S.lastBrief.replace(/[☀️📊]/g,""),{language:"fr"}).catch(()=>{})};
+$("nextDay").onclick=nextDay;
+$("reset").onclick=()=>{S=fresh();pChat.innerHTML="";dChat.innerHTML="";resetChips();boot()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.pane))});
+
+function boot(){clock();renderOffice();renderAgenda();renderLog();$("dnd").textContent="Toutes les notifs";
+  pSay("Aslema 👋 Hedha l'assistant automatique mta3 "+OFFICE.name+". Nejjem n3awnek fi rendez-vous, el horaires, el adresse w el ta3rifa. Ekteb wala ab3ath vocal.");
+  dSay("Bonjour Docteur. Je vous préviens ici à chaque nouveau rendez-vous, annulation ou urgence. Donnez-moi vos ordres par écrit ou à la voix.");
+  briefing()}
+boot();
+})();
+</script>
+
+</body></html>

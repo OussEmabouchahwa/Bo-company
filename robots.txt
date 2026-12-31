@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://oussemabouchahwa.github.io/Bo-company/sitemap.xml
